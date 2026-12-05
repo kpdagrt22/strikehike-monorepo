@@ -1,0 +1,200 @@
+{
+  "schema": 2,
+  "week": "2026-W50",
+  "start": "2026-12-07",
+  "end": "2026-12-13",
+  "generated_at": "2026-12-05T07:23:52.933Z",
+  "approved": true,
+  "regime": {
+    "as_of": "2026-11-27",
+    "score": 8.9,
+    "label": "Steady",
+    "previous_score": 9.58,
+    "change": -0.7,
+    "weekly": [
+      {
+        "date": "2026-11-06",
+        "score": 13.18
+      },
+      {
+        "date": "2026-11-13",
+        "score": 12.78
+      },
+      {
+        "date": "2026-11-20",
+        "score": 9.58
+      },
+      {
+        "date": "2026-11-27",
+        "score": 8.9
+      }
+    ]
+  },
+  "themes": [
+    {
+      "id": "finance",
+      "name": "Finance",
+      "events": [
+        {
+          "id": "finance:curated_upcoming:fomc-2026-12",
+          "name": "Federal Reserve FOMC policy decision",
+          "start_date": "2026-12-09",
+          "start_time": "14:00:00",
+          "timezone": "America/New_York",
+          "start_utc": "2026-12-09T19:00:00Z",
+          "path": "/events/finance~curated_upcoming~fomc-2026-12"
+        },
+        {
+          "id": "finance:fred_release_dates:10-2026-12",
+          "name": "Consumer Price Index (December 2026)",
+          "start_date": "2026-12-10",
+          "start_time": "08:30:00",
+          "timezone": "America/New_York",
+          "start_utc": "2026-12-10T13:30:00Z",
+          "path": "/events/finance~fred_release_dates~10-2026-12"
+        }
+      ]
+    }
+  ],
+  "sky_week_items": [
+    {
+      "kind": "new_moon",
+      "body": "Moon",
+      "at": "2026-12-09T00:51:51Z",
+      "path": "/upcoming/science",
+      "label": "New moon"
+    },
+    {
+      "kind": "station_direct",
+      "body": "Saturn",
+      "at": "2026-12-10T23:31:03Z",
+      "path": "/upcoming/science",
+      "label": "Saturn direct begins"
+    },
+    {
+      "kind": "station_retrograde",
+      "body": "Jupiter",
+      "at": "2026-12-13T00:56:29Z",
+      "path": "/upcoming/science",
+      "label": "Jupiter retrograde begins"
+    }
+  ],
+  "activity": {
+    "daily": [
+      {
+        "date": "2026-12-07",
+        "score": 20
+      },
+      {
+        "date": "2026-12-08",
+        "score": 14
+      },
+      {
+        "date": "2026-12-09",
+        "score": 14
+      },
+      {
+        "date": "2026-12-10",
+        "score": 14
+      },
+      {
+        "date": "2026-12-11",
+        "score": 14
+      },
+      {
+        "date": "2026-12-12",
+        "score": 2
+      },
+      {
+        "date": "2026-12-13",
+        "score": 2
+      }
+    ],
+    "min": 2,
+    "max": 20,
+    "peak_date": "2026-12-07",
+    "closest_past": {
+      "date": "1992-09-16",
+      "name": "Black Wednesday",
+      "category": "Finance",
+      "for_date": "2026-12-07",
+      "similarity_percent": 76.2
+    },
+    "note": "Geometry match compares planet positions only; it predicts nothing."
+  },
+  "next_two_weeks": [
+    {
+      "id": "finance:curated_upcoming:boe-mpc-2026-12",
+      "name": "Bank of England Monetary Policy Committee decision",
+      "theme": "Finance",
+      "start_date": "2026-12-17",
+      "start_time": "12:00:00",
+      "timezone": "Europe/London",
+      "start_utc": "2026-12-17T12:00:00Z",
+      "path": "/events/finance~curated_upcoming~boe-mpc-2026-12"
+    },
+    {
+      "id": "finance:curated_upcoming:ecb-gc-2026-12",
+      "name": "European Central Bank Governing Council monetary policy decision",
+      "theme": "Finance",
+      "start_date": "2026-12-17",
+      "start_time": "14:15:00",
+      "timezone": "Europe/Berlin",
+      "start_utc": "2026-12-17T13:15:00Z",
+      "path": "/events/finance~curated_upcoming~ecb-gc-2026-12"
+    },
+    {
+      "id": "science:astronomy_computed:solstice-december-2026",
+      "name": "December solstice",
+      "theme": "Science",
+      "start_date": "2026-12-21",
+      "start_time": "20:50:15",
+      "timezone": "UTC",
+      "start_utc": "2026-12-21T20:50:15Z",
+      "path": "/events/science~astronomy_computed~solstice-december-2026"
+    },
+    {
+      "id": "finance:fred_release_dates:53-2026-12",
+      "name": "Gross Domestic Product (December 2026)",
+      "theme": "Finance",
+      "start_date": "2026-12-23",
+      "start_time": "08:30:00",
+      "timezone": "America/New_York",
+      "start_utc": "2026-12-23T13:30:00Z",
+      "path": "/events/finance~fred_release_dates~53-2026-12"
+    },
+    {
+      "id": "finance:fred_release_dates:54-2026-12",
+      "name": "Personal Income and Outlays (December 2026)",
+      "theme": "Finance",
+      "start_date": "2026-12-23",
+      "start_time": "08:30:00",
+      "timezone": "America/New_York",
+      "start_utc": "2026-12-23T13:30:00Z",
+      "path": "/events/finance~fred_release_dates~54-2026-12"
+    },
+    {
+      "id": "culture-religion:culture_computed:christmas-2026",
+      "name": "Christmas 2026",
+      "theme": "Culture/Religion",
+      "start_date": "2026-12-25",
+      "start_time": null,
+      "path": "/events/culture-religion~culture_computed~christmas-2026"
+    }
+  ],
+  "from_record": {
+    "claim_id": "new-moon",
+    "title": "The new moon and the market",
+    "result": "No meaningful difference in this record.",
+    "result_code": "no_meaningful_difference",
+    "path": "/tested/new-moon"
+  },
+  "lines": {
+    "regime": "Core Index +8.9 (Steady), −0.7 from the week before.",
+    "dates": "2 dates in 1 theme.",
+    "sky": "3 sky events this week.",
+    "activity": "Sky activity ran 2–20, highest on Mon 7 Dec.",
+    "next": "6 dates in the next two weeks.",
+    "record": "From the record: The new moon and the market — No meaningful difference in this record."
+  }
+}
