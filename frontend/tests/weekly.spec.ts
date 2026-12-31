@@ -30,15 +30,37 @@ test.describe("weekly roundup spotlight", () => {
     expect(errors).toEqual([]);
   });
 
-  test("below lg the pill keeps five views and the menu offers This week", async ({ page }) => {
-    await page.setViewportSize({ width: 800, height: 900 });
+  test("below xl the pill leaves This week to the More menu", async ({ page }) => {
+    await page.setViewportSize({ width: 1100, height: 900 });
     await page.goto("/regime", { waitUntil: "networkidle" });
+    await expect(page.locator('[data-shell="nav-pill"]')).toBeVisible();
     await expect(page.locator('[data-shell="nav-pill"] [data-weekly-nav]')).toBeHidden();
-    await page.getByRole("button", { name: "StrikeHike menu" }).click();
+    await page.locator('[data-shell="menu"]').click();
     await expect(page.locator("#site-nav-menu [data-weekly-nav]")).toBeVisible();
   });
 
-  for (const path of ["/tested", "/about", "/recessions"]) {
+  test("below lg the Menu holds every view, This week included", async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 900 });
+    await page.goto("/regime", { waitUntil: "networkidle" });
+    await expect(page.locator('[data-shell="nav-pill"]')).toBeHidden();
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
+    const views = page.locator('#site-nav-menu nav[aria-label="Views"]');
+    await expect(views.locator("[data-weekly-nav]")).toBeVisible();
+    await expect(views.getByRole("link", { name: "Regime", exact: true })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  test("/tested is a main view and marks Tested as current", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/tested", { waitUntil: "networkidle" });
+    await expect(
+      page.locator('[data-shell="nav-pill"] [aria-current="page"]'),
+    ).toHaveText("Tested");
+  });
+
+  for (const path of ["/about", "/recessions"]) {
     test(`${path} marks no view as current`, async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto(path, { waitUntil: "networkidle" });

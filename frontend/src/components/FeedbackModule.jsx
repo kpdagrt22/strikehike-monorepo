@@ -10,6 +10,12 @@ import { useEntityStore } from "@/store/entityStore";
 
 // The path is stored as one of the allow-listed templates, never a raw URL.
 
+/** The corner button where it shows (sm and up), else the header menu. */
+export function visibleTrigger(button) {
+  if (button && button.getClientRects().length > 0) return button;
+  return document.querySelector('[data-shell="menu"]');
+}
+
 export function FeedbackModule() {
   const [open, setOpen] = useState(false);
   const [thoughts, setThoughts] = useState("");
@@ -26,12 +32,28 @@ export function FeedbackModule() {
   const mobileSheet = useChronoStore((state) => state.mobileSheet);
   // A pinned planet readout sits where the floating buttons are on phones.
   const readoutPinned = useEntityStore((state) => Boolean(state.pinnedEntity));
+  // On phones the corner button is hidden (the menu opens the panel), so
+  // focus goes back to the menu button there.
   const dismiss = useDismissable(open, {
     onClose: () => setOpen(false),
-    triggerRef,
+    triggerRef: () => visibleTrigger(triggerRef.current),
     containerRef: panelRef,
     closeOnOutside: true,
   });
+
+  // The phone menu's "Feedback" entry.
+  useEffect(() => {
+    const onOpen = (event) => {
+      if (event.detail !== "feedback") return;
+      viewOpened("feedback", "tap");
+      setOpen(true);
+      requestAnimationFrame(() =>
+        textareaRef.current?.focus({ preventScroll: true }),
+      );
+    };
+    window.addEventListener("strikehike:open-panel", onOpen);
+    return () => window.removeEventListener("strikehike:open-panel", onOpen);
+  }, []);
 
   useEffect(
     () => () => {
@@ -90,7 +112,7 @@ export function FeedbackModule() {
 
   return (
     <div
-      className={`pointer-events-auto fixed bottom-[8.75rem] left-3 z-30 flex flex-col-reverse items-start gap-3 sm:left-5 lg:bottom-5 ${
+      className={`pointer-events-auto fixed bottom-[4.5rem] left-3 z-40 flex flex-col-reverse items-start gap-3 sm:bottom-5 sm:left-5 ${
         timeControlsExpanded || mobileSheet || readoutPinned
           ? "max-lg:hidden"
           : ""
@@ -106,14 +128,15 @@ export function FeedbackModule() {
           if (!open) viewOpened("feedback", event.detail === 0 ? "keyboard" : "click");
           setOpen((value) => !value);
         }}
-        aria-label="Open feedback"
+        aria-label="Feedback"
         aria-expanded={open}
         aria-controls="strikehike-feedback-panel"
-        className="grid h-11 w-11 place-items-center rounded-full border border-black/10 bg-white/45 text-black/60 shadow-[0_12px_38px_rgba(20,18,26,0.15)] backdrop-blur-xl transition-[color,background-color,scale] duration-[140ms] hover:bg-white/65 hover:text-[#14121a] focus-visible:bg-white/65 focus-visible:text-[#14121a] active:scale-[0.97] dark:border-white/15 dark:bg-black/30 dark:text-white/60 dark:hover:bg-black/45 dark:hover:text-[#f2ede4] dark:focus-visible:bg-black/45 dark:focus-visible:text-[#f2ede4]"
+        title="Send feedback"
+        className="flex h-11 w-11 items-center justify-center gap-2 rounded-full border max-sm:hidden lg:w-auto lg:px-4 border-black/10 bg-white/45 text-black/60 shadow-[0_12px_38px_rgba(20,18,26,0.15)] backdrop-blur-xl transition-[color,background-color,scale] duration-[140ms] hover:bg-white/65 hover:text-[#14121a] focus-visible:bg-white/65 focus-visible:text-[#14121a] active:scale-[0.97] dark:border-white/15 dark:bg-black/30 dark:text-white/60 dark:hover:bg-black/45 dark:hover:text-[#f2ede4] dark:focus-visible:bg-black/45 dark:focus-visible:text-[#f2ede4]"
       >
         <svg
           viewBox="0 0 24 24"
-          className="h-4 w-4"
+          className="h-4 w-4 shrink-0"
           fill="none"
           stroke="currentColor"
           strokeWidth="1.25"
@@ -124,6 +147,9 @@ export function FeedbackModule() {
           <path d="M5 5.5h14v10H10l-4 3v-3H5z" />
           <path d="M8.5 9.5h7M8.5 12.5h4" />
         </svg>
+        <span className="hidden text-micro font-medium uppercase tracking-[0.1em] lg:inline">
+          Feedback
+        </span>
       </button>
 
       <AnimatePresence initial={false}>

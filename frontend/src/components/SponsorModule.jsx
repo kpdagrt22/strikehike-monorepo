@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { supportLinkClicked, supportOpened } from "@/lib/analytics/events";
 import {
@@ -14,6 +14,7 @@ import {
 import { useDismissable } from "@/hooks/useDismissable";
 import { useChronoStore } from "@/store/chronoStore";
 import { useEntityStore } from "@/store/entityStore";
+import { visibleTrigger } from "@/components/FeedbackModule";
 
 export function SponsorModule() {
   const [open, setOpen] = useState(false);
@@ -25,16 +26,31 @@ export function SponsorModule() {
   const mobileSheet = useChronoStore((state) => state.mobileSheet);
   // A pinned planet readout sits where the floating buttons are on phones.
   const readoutPinned = useEntityStore((state) => Boolean(state.pinnedEntity));
+  const closeRef = useRef(null);
   const dismiss = useDismissable(open, {
     onClose: () => setOpen(false),
-    triggerRef,
+    triggerRef: () => visibleTrigger(triggerRef.current),
     containerRef: panelRef,
     closeOnOutside: true,
   });
 
+  // The phone menu's "Support" entry.
+  useEffect(() => {
+    const onOpen = (event) => {
+      if (event.detail !== "support") return;
+      supportOpened("tap", "home");
+      setOpen(true);
+      requestAnimationFrame(() =>
+        closeRef.current?.focus({ preventScroll: true }),
+      );
+    };
+    window.addEventListener("strikehike:open-panel", onOpen);
+    return () => window.removeEventListener("strikehike:open-panel", onOpen);
+  }, []);
+
   return (
     <div
-      className={`pointer-events-auto fixed bottom-[8.75rem] right-3 z-30 flex flex-col-reverse items-end gap-3 sm:right-5 lg:bottom-5 ${
+      className={`pointer-events-auto fixed bottom-[4.5rem] right-3 z-40 flex flex-col-reverse items-end gap-3 sm:bottom-5 sm:right-5 ${
         timeControlsExpanded || mobileSheet || readoutPinned
           ? "max-lg:hidden"
           : ""
@@ -59,11 +75,13 @@ export function SponsorModule() {
           }
           setOpen((value) => !value);
         }}
-        aria-label="Open sponsorship and support"
+        aria-label="Support StrikeHike"
         aria-expanded={open}
         aria-controls="strikehike-sponsor-panel"
-        className="group grid h-11 w-11 place-items-center rounded-full border border-[#f05d49]/25 bg-white/45 text-[#c0442f] shadow-[0_12px_38px_rgba(20,18,26,0.15)] backdrop-blur-xl transition-[color,background-color,border-color,scale] duration-[140ms] hover:border-[#f05d49]/50 hover:bg-white/60 focus-visible:border-[#f05d49]/50 focus-visible:bg-white/60 active:scale-[0.97] dark:border-[#ff8b77]/25 dark:bg-black/30 dark:text-[#ff8b77] dark:hover:border-[#ff8b77]/50 dark:hover:bg-black/40 dark:focus-visible:border-[#ff8b77]/50 dark:focus-visible:bg-black/40"
+        title="Support StrikeHike"
+        className="group flex h-11 w-11 items-center justify-center gap-2 rounded-full border max-sm:hidden lg:w-auto lg:px-4 border-[#f05d49]/25 bg-white/45 text-[#c0442f] shadow-[0_12px_38px_rgba(20,18,26,0.15)] backdrop-blur-xl transition-[color,background-color,border-color,scale] duration-[140ms] hover:border-[#f05d49]/50 hover:bg-white/60 focus-visible:border-[#f05d49]/50 focus-visible:bg-white/60 active:scale-[0.97] dark:border-[#ff8b77]/25 dark:bg-black/30 dark:text-[#ff8b77] dark:hover:border-[#ff8b77]/50 dark:hover:bg-black/40 dark:focus-visible:border-[#ff8b77]/50 dark:focus-visible:bg-black/40"
       >
+        <span className="grid place-items-center">
         <svg
           viewBox="0 0 24 24"
           className="col-start-1 row-start-1 h-4 w-4 transition-opacity duration-[140ms] group-hover:opacity-0 group-focus-visible:opacity-0 motion-reduce:transition-none"
@@ -81,6 +99,10 @@ export function SponsorModule() {
           aria-hidden="true"
         >
           ₹
+        </span>
+        </span>
+        <span className="hidden text-micro font-medium uppercase tracking-[0.1em] lg:inline">
+          Support
         </span>
       </button>
 
@@ -119,6 +141,7 @@ export function SponsorModule() {
                 </p>
               </div>
               <button
+                ref={closeRef}
                 type="button"
                 onClick={() => dismiss({ restoreFocus: true })}
                 aria-label="Close support panel"
@@ -179,7 +202,7 @@ export function SponsorModule() {
               </a>
             </div>
 
-            <p className="mt-3 text-center text-[11px] text-black/50 dark:text-white/50">
+            <p className="mt-3 text-center text-[11px] text-black/60 dark:text-white/60">
               {SUPPORT_NOTE}
             </p>
           </motion.section>

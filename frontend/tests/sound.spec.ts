@@ -83,8 +83,7 @@ test.describe("ambient sound", () => {
         const others = {
           brand: await visibleBox(page.locator('[data-shell="brand"]')),
           navPill: await visibleBox(page.locator('[data-shell="nav-pill"]')),
-          navRow: await visibleBox(page.locator('[data-shell="nav-row"]')),
-          menu: await visibleBox(page.getByRole("button", { name: "StrikeHike menu" })),
+          menu: await visibleBox(page.locator('[data-shell="menu"]')),
           info: await visibleBox(page.getByRole("button", { name: "About StrikeHike and contact" })),
         };
         for (const [name, box] of Object.entries(others)) {
