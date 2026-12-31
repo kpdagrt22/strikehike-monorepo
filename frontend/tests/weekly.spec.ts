@@ -36,7 +36,9 @@ test.describe("weekly roundup spotlight", () => {
     await expect(page.locator('[data-shell="nav-pill"]')).toBeVisible();
     await expect(page.locator('[data-shell="nav-pill"] [data-weekly-nav]')).toBeHidden();
     await page.locator('[data-shell="menu"]').click();
-    await expect(page.locator("#site-nav-menu [data-weekly-nav]")).toBeVisible();
+    await expect(
+      page.locator('#site-nav-menu nav[aria-label="This week"] [data-weekly-nav]'),
+    ).toBeVisible();
   });
 
   test("below lg the Menu holds every view, This week included", async ({ page }) => {
