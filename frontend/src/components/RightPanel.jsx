@@ -1,11 +1,13 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { viewOpened } from "@/lib/analytics/events";
 import { useMounted } from "@/hooks/useMounted";
 import { useDismissable } from "@/hooks/useDismissable";
 import { useChronoStore } from "@/store/chronoStore";
+import { InfoTip } from "@/components/ui/InfoTip";
+import { ALIGNMENT_ROW_DEFINITION } from "@/lib/astro/definitions";
 
 const PLANET_ORDER = [
   "Sun",
@@ -50,12 +52,10 @@ const getDataDockButton = () =>
   document.getElementById("chrono-dock-alignment");
 
 export function RightPanel() {
-  const [open, setOpen] = useState(true);
   const [openRow, setOpenRow] = useState(null);
   const sheetRef = useRef(null);
-  // Which control takes focus once the collapse/reopen swap has mounted it.
-  const focusAfterSwap = useRef(null);
   const mobileSheet = useChronoStore((state) => state.mobileSheet);
+  const sideTab = useChronoStore((state) => state.sideTab);
   const setMobileSheet = useChronoStore((state) => state.setMobileSheet);
   const positions = useChronoStore((state) => state.positions);
   const positionsDateTime = useChronoStore((state) => state.positionsDateTime);
@@ -65,29 +65,16 @@ export function RightPanel() {
   const status = useChronoStore((state) => state.status);
   const retryPositions = useChronoStore((state) => state.retryPositions);
   const mobileOpen = mobileSheet === "alignment";
-  const panelOpen = mobileOpen || open;
+  // Desktop shows it in the side card (HomeSide) while its section is chosen;
+  // phones show it as the Data sheet.
+  const panelOpen = true;
   const dismissSheet = useDismissable(mobileOpen, {
     onClose: () => setMobileSheet(null),
     triggerRef: getDataDockButton,
     containerRef: sheetRef,
   });
 
-  const closePanel = () => {
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia("(max-width: 1023px)").matches
-    ) {
-      dismissSheet({ restoreFocus: true });
-    } else {
-      focusAfterSwap.current = "pill";
-      setOpen(false);
-    }
-  };
-
-  const reopenPanel = () => {
-    focusAfterSwap.current = "collapse";
-    setOpen(true);
-  };
+  const closePanel = () => dismissSheet({ restoreFocus: true });
 
   // Retry unmounts with the error line: keep focus on the panel heading.
   const retrySky = () => {
@@ -96,20 +83,6 @@ export function RightPanel() {
       ?.focus({ preventScroll: true });
     retryPositions();
   };
-
-  const pillRef = useCallback((node) => {
-    if (node && focusAfterSwap.current === "pill") {
-      focusAfterSwap.current = null;
-      node.focus({ preventScroll: true });
-    }
-  }, []);
-
-  const collapseRef = useCallback((node) => {
-    if (node && focusAfterSwap.current === "collapse") {
-      focusAfterSwap.current = null;
-      node.focus({ preventScroll: true });
-    }
-  }, []);
 
   const momentLabel = mounted
     ? formatMoment(focusedDate, focusedTime)
@@ -130,9 +103,11 @@ export function RightPanel() {
       ref={sheetRef}
       className={`${
         mobileOpen
-          ? "animate-sheet-up fixed inset-x-3 bottom-[8.5rem] z-50 block"
+          ? "animate-sheet-up fixed inset-x-3 bottom-[4.5rem] z-50 block"
           : "hidden"
-      } pointer-events-auto lg:fixed lg:right-5 lg:top-[6.75rem] lg:z-30 lg:block lg:max-h-none lg:overflow-visible`}
+      } pointer-events-auto lg:static lg:z-auto ${
+        sideTab === "alignment" ? "lg:flex" : "lg:hidden"
+      } lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-hidden`}
     >
       <AnimatePresence initial={false} mode="wait">
         {panelOpen ? (
@@ -151,19 +126,26 @@ export function RightPanel() {
             }}
             id="chrono-alignment-sheet"
             aria-labelledby="chrono-alignment-title"
-            className="w-full overflow-hidden rounded-2xl border border-black/10 bg-white/92 shadow-[0_18px_60px_rgba(20,18,26,0.14)] backdrop-blur-xl max-lg:flex max-lg:max-h-[70dvh] max-lg:flex-col lg:flex lg:max-h-[max(12.5rem,calc(100dvh-17.625rem))] lg:w-[min(20rem,calc(100vw-1.5rem))] lg:flex-col lg:bg-white/45 dark:border-white/10 dark:bg-[rgb(11_11_18/0.92)] dark:shadow-[0_18px_60px_rgba(0,0,0,0.5)] lg:dark:bg-black/25"
+            className="w-full overflow-hidden rounded-2xl border border-black/10 bg-white/92 shadow-[0_18px_60px_rgba(20,18,26,0.14)] backdrop-blur-xl max-lg:flex max-lg:max-h-[70dvh] max-lg:flex-col dark:border-white/10 dark:bg-[rgb(11_11_18/0.92)] dark:shadow-[0_18px_60px_rgba(0,0,0,0.5)] lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:rounded-none lg:border-0 lg:bg-transparent lg:shadow-none lg:backdrop-blur-none lg:dark:bg-transparent lg:dark:shadow-none"
           >
             {/* The panel itself is height-capped (ending above the view
                 pill); the list absorbs any extra header lines. */}
             <div className="flex shrink-0 items-start justify-between gap-3 border-b border-black/10 px-4 py-3.5 dark:border-white/10">
               <div className="min-w-0">
-                <h2
-                  id="chrono-alignment-title"
-                  tabIndex={-1}
-                  className="text-micro font-medium uppercase tracking-[0.14em] text-black/60 focus:outline-none dark:text-white/60"
-                >
-                  Current alignment
-                </h2>
+                <div className="flex items-center gap-1.5">
+                  <h2
+                    id="chrono-alignment-title"
+                    tabIndex={-1}
+                    className="text-micro font-medium uppercase tracking-[0.14em] text-black/60 focus:outline-none dark:text-white/60"
+                  >
+                    Current alignment
+                  </h2>
+                  <InfoTip
+                    label="How to read a row"
+                    description={ALIGNMENT_ROW_DEFINITION}
+                    align="start"
+                  />
+                </div>
                 <p className="mt-1 text-meta tabular-nums text-black/65 dark:text-white/60">
                   {momentLabel}
                 </p>
@@ -192,15 +174,10 @@ export function RightPanel() {
                 </div>
               </div>
               <button
-                ref={collapseRef}
                 type="button"
                 onClick={closePanel}
-                aria-label={
-                  mobileOpen
-                    ? "Close current alignment panel"
-                    : "Collapse current alignment panel"
-                }
-                className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-black/10 text-black/60 transition-colors hover:bg-black/[0.04] focus-visible:bg-black/[0.04] lg:h-7 lg:w-7 dark:border-white/10 dark:text-white/60 dark:hover:bg-white/[0.06] dark:focus-visible:bg-white/[0.06]"
+                aria-label="Close current alignment panel"
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-black/10 text-black/60 transition-colors hover:bg-black/[0.04] focus-visible:bg-black/[0.04] lg:hidden dark:border-white/10 dark:text-white/60 dark:hover:bg-white/[0.06] dark:focus-visible:bg-white/[0.06]"
               >
                 <svg
                   viewBox="0 0 16 16"
@@ -211,16 +188,12 @@ export function RightPanel() {
                   strokeLinecap="round"
                   aria-hidden="true"
                 >
-                  {mobileOpen ? (
-                    <path d="M4 4l8 8M12 4l-8 8" />
-                  ) : (
-                    <path d="M6 3.5 10.5 8 6 12.5" />
-                  )}
+                  <path d="M4 4l8 8M12 4l-8 8" />
                 </svg>
               </button>
             </div>
 
-            <div className="max-lg:min-h-0 max-lg:flex-1 overflow-y-auto overscroll-contain px-2 pt-2 pb-5 [mask-image:linear-gradient(to_bottom,#000_calc(100%_-_1.25rem),transparent)] [scrollbar-width:thin] lg:max-h-[max(8rem,calc(100dvh-22rem))] lg:min-h-0">
+            <div className="max-lg:min-h-0 max-lg:flex-1 overflow-y-auto overscroll-contain px-2 pt-2 pb-5 [mask-image:linear-gradient(to_bottom,#000_calc(100%_-_1.25rem),transparent)] [scrollbar-width:thin] lg:min-h-0 lg:flex-1">
               {status === "loading" && !positions ? (
                 <p className="px-2 py-4 text-meta text-black/60 dark:text-white/60">
                   Reading sky…
@@ -322,30 +295,7 @@ export function RightPanel() {
                 : null}
             </div>
           </motion.aside>
-        ) : (
-          <motion.button
-            key="alignment-collapsed"
-            ref={pillRef}
-            type="button"
-            onClick={reopenPanel}
-            initial={{ opacity: 0, x: 8 }}
-            animate={{
-              opacity: 1,
-              x: 0,
-              transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
-            }}
-            exit={{
-              opacity: 0,
-              x: 8,
-              transition: { duration: 0.14, ease: [0.4, 0, 1, 1] },
-            }}
-            aria-label="Open current alignment panel"
-            className="flex min-h-11 items-center gap-2 rounded-full border border-black/10 bg-white/55 px-4 py-2 text-micro font-medium uppercase tracking-[0.14em] text-black/60 shadow-[0_14px_40px_rgba(20,18,26,0.12)] backdrop-blur-xl lg:min-h-0 dark:border-white/10 dark:bg-black/35 dark:text-white/60"
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-[#f05d49]" />
-            Alignment
-          </motion.button>
-        )}
+        ) : null}
       </AnimatePresence>
     </div>
   );

@@ -20,6 +20,7 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import {
   CAMERA_DIRECTIONS,
   defaultStage,
+  DECOR_FIT_RADIUS,
   fitOrrery,
   framedPosition,
   framingKey,
@@ -68,12 +69,15 @@ function CameraRig({
   const directions = CAMERA_DIRECTIONS[framingKey(size.width, size.height)];
   const direction =
     cameraView === "zenith" ? directions.zenith : directions.orbital;
+  // From lg the free area sits between the intro and the side card: fit the
+  // faint nakshatra ring as well, so it never runs under either.
   const fit = fitOrrery(
     stage ?? defaultStage(size.width, size.height),
     size.width,
     size.height,
     camera.fov,
     direction,
+    size.width >= 1024 ? DECOR_FIT_RADIUS : undefined,
   );
   const framing = useMemo(
     () => ({
@@ -341,12 +345,25 @@ function CameraRig({
     const controls = controlsRef.current;
     if (!controls) return undefined;
 
+    // A press that then moves the camera is the visitor's first drag: the
+    // first-visit hint ("Drag to turn the sky") retires on it.
+    let pressed = false;
+    let dragAnnounced = false;
+
     const handleStart = () => {
       clearTimeout(idleTimerRef.current);
       setInteracting(true);
+      pressed = true;
+    };
+
+    const handleChange = () => {
+      if (!pressed || dragAnnounced) return;
+      dragAnnounced = true;
+      window.dispatchEvent(new Event("strikehike:sky-drag"));
     };
 
     const handleEnd = () => {
+      pressed = false;
       clearTimeout(idleTimerRef.current);
       idleTimerRef.current = setTimeout(() => {
         setInteracting(false);
@@ -354,10 +371,12 @@ function CameraRig({
     };
 
     controls.addEventListener("start", handleStart);
+    controls.addEventListener("change", handleChange);
     controls.addEventListener("end", handleEnd);
 
     return () => {
       controls.removeEventListener("start", handleStart);
+      controls.removeEventListener("change", handleChange);
       controls.removeEventListener("end", handleEnd);
       clearTimeout(idleTimerRef.current);
     };
@@ -481,7 +500,7 @@ export const Canvas3D = memo(function Canvas3D({
       data-orrery-probe={probe ? "true" : undefined}
       data-orrery-ready={probe && introComplete ? "true" : undefined}
     >
-      {webgl === false ? <OrreryFallback positions={positions} /> : null}
+      {webgl === false ? <OrreryFallback positions={positions} stage={stage} /> : null}
       {webgl === true ? (
       <Canvas
         dpr={[1, 1.5]}

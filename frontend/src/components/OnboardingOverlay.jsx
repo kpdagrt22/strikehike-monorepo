@@ -23,15 +23,19 @@ function hasSeen() {
 
 const serverHasSeen = () => false;
 
-// Where the hint sits. Its resting place is CSS: above the dock, between the
-// feedback and support buttons (bottom-[8.5rem] on phones, sm:bottom-24). On a
+// Where the hint sits. Its resting place is CSS: just above the one bottom
+// bar on phones and tablets (bottom-[4.5rem], sm:bottom-[5.5rem]), where the
+// tilted orbit leaves room; on a desktop, in the left column under the intro
+// (lg:left-5 lg:bottom-[5.5rem]), clear of the sky and the side card. On a
 // short or narrow screen, or with larger text spacing, the gauge's text can
 // reach down into that place. The hint then sits just below the gauge instead,
-// and when the full sentence does not fit there above the dock and the date
-// strip, it shortens to one line. It never covers the gauge.
+// and when the full sentence does not fit there above the bar, it shortens to
+// one line. It never covers the gauge.
 const GAP = 6;
-const RESTING_BOTTOM_PHONE = 136; // bottom-[8.5rem]
-const RESTING_BOTTOM_WIDE = 96; // sm:bottom-24
+function restingBottom() {
+  if (window.matchMedia("(min-width: 640px)").matches) return 88; // sm:bottom-[5.5rem]
+  return 72; // bottom-[4.5rem]
+}
 const GAUGE = '[data-hud="gauge"]';
 const BELOW = ['[data-hud="dock"]', '[data-hud="timeline"]'];
 const WATCHED = [GAUGE, "[data-home-intro]", ...BELOW];
@@ -49,9 +53,7 @@ function slotFor(hint, fullHeight) {
   const gauge = boxOf(GAUGE);
   if (!gauge || !fullHeight) return null;
   const viewport = document.documentElement.clientHeight;
-  const wide = window.matchMedia("(min-width: 640px)").matches;
-  const restingTop =
-    viewport - (wide ? RESTING_BOTTOM_WIDE : RESTING_BOTTOM_PHONE) - fullHeight;
+  const restingTop = viewport - restingBottom() - fullHeight;
   const { left, right } = hint.getBoundingClientRect();
   if (
     restingTop >= gauge.bottom + GAP ||
@@ -76,16 +78,18 @@ const sameSlot = (a, b) =>
 
 /**
  * One first-visit hint, in place of the old multi-step modal. It does not block
- * the scene and never returns once dismissed in this browser.
+ * the scene, waits for the live sky (the phone poster cannot be dragged), and
+ * never returns once dismissed, or once the sky has been dragged, in this
+ * browser.
  */
-export function OnboardingOverlay() {
+export function OnboardingOverlay({ ready = true }) {
   const mounted = useMounted();
   const seen = useSyncExternalStore(subscribe, hasSeen, serverHasSeen);
   const [dismissed, setDismissed] = useState(false);
   // Render nothing until the browser has read storage: the server cannot know
   // whether this is a returning visit, so showing the hint in the HTML would
   // flash it once per load for people who already dismissed it.
-  const visible = mounted && !seen && !dismissed;
+  const visible = ready && mounted && !seen && !dismissed;
   const hintRef = useRef(null);
   const fullHeight = useRef(0);
   const [slot, setSlot] = useState(null);
@@ -96,10 +100,19 @@ export function OnboardingOverlay() {
     } catch {
       // Storage can be unavailable in privacy modes; the hint still closes.
     }
-    onboardingDismissed(method);
+    // A drag did what the hint asks: it is not a dismissal to count.
+    if (method) onboardingDismissed(method);
     window.dispatchEvent(new Event("strikehike:intro-dismissed"));
     setDismissed(true);
   }, []);
+
+  // The first drag of the sky retires the hint for good, shown or not yet.
+  useEffect(() => {
+    if (seen || dismissed) return undefined;
+    const onDrag = () => close(null);
+    window.addEventListener("strikehike:sky-drag", onDrag);
+    return () => window.removeEventListener("strikehike:sky-drag", onDrag);
+  }, [seen, dismissed, close]);
 
   useEffect(() => {
     if (!visible) return undefined;
@@ -168,7 +181,7 @@ export function OnboardingOverlay() {
       data-hint-place={slot ? "below-gauge" : "resting"}
       data-hint-compact={compact ? "" : undefined}
       style={slot ? { top: `${slot.top}px`, bottom: "auto" } : undefined}
-      className={`pointer-events-auto fixed bottom-[8.5rem] left-1/2 z-40 flex w-[calc(100vw-8rem)] -translate-x-1/2 items-center rounded-full border border-(--sh-line-1) bg-(--sh-surface-overlay) text-meta leading-snug text-(--sh-text-2) shadow-(--sh-shadow-float) backdrop-blur-xl sm:bottom-24 sm:w-[21rem] ${
+      className={`pointer-events-auto fixed bottom-[4.5rem] left-1/2 z-40 flex w-[min(21rem,calc(100vw-1.5rem))] -translate-x-1/2 items-center rounded-full border border-(--sh-line-1) bg-(--sh-surface-overlay) text-meta leading-snug text-(--sh-text-2) shadow-(--sh-shadow-float) backdrop-blur-xl sm:bottom-[5.5rem] lg:left-5 lg:translate-x-0 ${
         compact ? "justify-center" : "gap-2 py-1.5 pl-4 pr-1.5"
       }`}
     >

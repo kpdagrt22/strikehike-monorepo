@@ -35,6 +35,9 @@ export const useChronoStore = create((set) => ({
   cameraView: "orbital",
   cameraRevision: 0,
   mobileSheet: null,
+  // The desktop side card's open section: alignment, ladder, upcoming or
+  // archive (HomeSide). Phones use mobileSheet instead.
+  sideTab: "ladder",
   timeControlsExpanded: false,
   activeEventCategory: null,
   ladderMatches: [],
@@ -85,6 +88,7 @@ export const useChronoStore = create((set) => ({
       cameraRevision: state.cameraRevision + 1,
     })),
   setMobileSheet: (mobileSheet) => set({ mobileSheet }),
+  setSideTab: (sideTab) => set({ sideTab }),
   setTimeControlsExpanded: (timeControlsExpanded) =>
     set({ timeControlsExpanded }),
   setActiveEventCategory: (activeEventCategory) =>

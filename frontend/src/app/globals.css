@@ -183,14 +183,14 @@
   }
 }
 
-/* The phone sheets rise from the dock (8.5rem up); they stop below the header
-   row instead of sliding under the brand and the cue. Unlayered, so it caps
-   their own max-lg:max-h-[70dvh]. */
+/* The phone sheets rise from the bottom bar (4.5rem up); they stop below the
+   header row instead of sliding under the brand and the menu. Unlayered, so
+   it caps their own max-lg:max-h-[70dvh]. */
 @media (max-width: 1023.98px) {
   #chrono-alignment-sheet,
   #chrono-events-sheet,
   div:has(> #chrono-ladder-sheet) {
-    max-height: min(70dvh, calc(100dvh - 8.5rem - var(--sh-header-clear)));
+    max-height: min(70dvh, calc(100dvh - 4.5rem - var(--sh-header-clear)));
   }
 }
 

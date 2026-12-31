@@ -74,6 +74,19 @@ function formatDateTime(iso, time) {
   return `${formatDate(iso)} · ${label} UTC`;
 }
 
+const shortDateFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+function formatShortDateTime(iso, time) {
+  const day = shortDateFormatter.format(new Date(`${iso}T00:00:00Z`));
+  if (!time || time === "00:00") return day;
+  return `${day} · ${timeFormatter.format(new Date(`${iso}T${time}:00Z`))}`;
+}
+
 function dateToValue(iso) {
   const value = Math.round(
     (Date.parse(`${iso}T00:00:00Z`) - MIN_MS) / DAY_MS,
@@ -325,6 +338,9 @@ export function TimeControls() {
   const dateTimeLabel = mounted
     ? formatDateTime(focusedDate, focusedTime)
     : "Today";
+  const shortLabel = mounted
+    ? formatShortDateTime(focusedDate, focusedTime)
+    : "Today";
 
   // Easter egg "Tithi moon": Purnima or Amavasya at the focused moment, from
   // the Sun and Moon longitudes of positions that describe exactly it.
@@ -440,9 +456,10 @@ export function TimeControls() {
       }}
       transition={{ layout: { duration: 0.28, ease: [0.22, 1, 0.36, 1] } }}
       data-hud="timeline"
-      className={`pointer-events-auto fixed bottom-3 left-1/2 z-30 -translate-x-1/2 overflow-hidden rounded-2xl border border-black/10 bg-white/40 shadow-[0_18px_60px_rgba(20,18,26,0.16)] backdrop-blur-md backdrop-saturate-150 sm:bottom-5 dark:border-white/15 dark:bg-white/10 dark:shadow-[0_18px_60px_rgba(0,0,0,0.55)] ${
+      // A child of the home's bottom bar (HomeClient), which places it.
+      className={`pointer-events-auto relative z-30 min-w-0 overflow-hidden rounded-2xl border border-black/10 bg-white/40 shadow-[0_18px_60px_rgba(20,18,26,0.16)] backdrop-blur-md backdrop-saturate-150 dark:border-white/15 dark:bg-white/10 dark:shadow-[0_18px_60px_rgba(0,0,0,0.55)] ${
         expanded
-          ? "w-[min(44rem,calc(100vw-1.5rem))]"
+          ? "w-[min(42rem,calc(100vw-1.5rem))] sm:w-[min(42rem,calc(100vw-2.5rem))] lg:w-[min(42rem,max(26rem,var(--sh-stage-w,42rem)))]"
           : "w-auto"
       }`}
     >
@@ -468,7 +485,7 @@ export function TimeControls() {
           // Expanded on phones, the label takes the row beside the dot and the
           // date wraps beneath it, so the label never breaks onto two lines.
           // The tray clips overflow, so the focus ring is drawn inset.
-          className={`flex min-h-11 flex-1 items-center gap-2.5 rounded-xl px-4 py-2.5 text-left focus-visible:outline-offset-[-3px] ${
+          className={`flex min-h-11 flex-1 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left focus-visible:outline-offset-[-3px] sm:px-4 ${
             expanded ? "max-sm:flex-wrap max-sm:gap-y-1" : ""
           }`}
         >
@@ -484,8 +501,17 @@ export function TimeControls() {
               {tithiLine ? ` · ${tithiLine}` : null}
             </span>
           ) : null}{" "}
+          {/* Collapsed on phones the month is short, so the date and the
+              dock share one row; the full date is in the button's name. */}
           <span className="ml-auto whitespace-nowrap text-strong font-medium tabular-nums tracking-[-0.01em] text-[#14121a] dark:text-[#f2ede4]">
-            {dateTimeLabel}
+            {expanded ? (
+              dateTimeLabel
+            ) : (
+              <>
+                <span className="sm:hidden">{shortLabel}</span>
+                <span className="max-sm:hidden">{dateTimeLabel}</span>
+              </>
+            )}
           </span>
           {/* Reserved 8px slot so the glyph never shifts the pill: a disc for
               Purnima, a hairline ring for Amavasya, nothing on other days. */}
@@ -503,7 +529,13 @@ export function TimeControls() {
           />
         </button>
 
-        <span className="my-2 w-px shrink-0 bg-black/10 dark:bg-white/10" />
+        {/* Below lg the collapsed pill is the date alone (the dock shares its
+            row); Today is one tap away in the open tray. */}
+        <span
+          className={`my-2 w-px shrink-0 bg-black/10 dark:bg-white/10 ${
+            expanded ? "" : "max-lg:hidden"
+          }`}
+        />
 
         <button
           type="button"
@@ -514,7 +546,9 @@ export function TimeControls() {
           }}
           aria-label="Jump to today's UTC date"
           aria-current={isToday ? "date" : undefined}
-          className="group flex min-h-11 shrink-0 items-center px-1.5 focus-visible:outline-none"
+          className={`group flex min-h-11 shrink-0 items-center px-1.5 focus-visible:outline-none ${
+            expanded ? "" : "max-lg:hidden"
+          }`}
         >
           <span
             className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-micro font-medium uppercase tracking-[0.14em] transition-colors duration-[140ms] group-focus-visible:ring-2 group-focus-visible:ring-(--sh-focus) ${

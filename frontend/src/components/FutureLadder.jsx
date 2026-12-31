@@ -6,7 +6,11 @@ import { categoryTone } from "@/lib/categoryTone";
 import { useDismissable } from "@/hooks/useDismissable";
 import { useChronoStore } from "@/store/chronoStore";
 import { UpcomingEvents } from "@/components/UpcomingEvents";
-import { GEOMETRY_MATCH_FOOTNOTE } from "@/lib/astro/definitions";
+import {
+  GEOMETRY_MATCH_FOOTNOTE,
+  SKY_LADDER_DEFINITION,
+} from "@/lib/astro/definitions";
+import { InfoTip } from "@/components/ui/InfoTip";
 
 const getEventsDockButton = () =>
   document.getElementById("chrono-dock-archive");
@@ -83,6 +87,8 @@ export function FutureLadder() {
   const view = viewChoice ?? (deepLinked ? "upcoming" : "sky");
   const announcedDeepLink = useRef(false);
   const mobileSheet = useChronoStore((state) => state.mobileSheet);
+  const sideTab = useChronoStore((state) => state.sideTab);
+  const setSideTab = useChronoStore((state) => state.setSideTab);
   const sheetOpen = mobileSheet === "future";
   const selectView = (next) => {
     if (next === "upcoming" && view !== "upcoming") {
@@ -97,9 +103,17 @@ export function FutureLadder() {
     if (deepLinked) upcomingOpened("deep_link");
   }, [deepLinked, view]);
 
+  // A shared ?themes= link opens Upcoming; on desktop its switch follows.
+  useEffect(() => {
+    if (deepLinked) setSideTab("upcoming");
+  }, [deepLinked, setSideTab]);
+
+  // The archive sheet's "Upcoming" button, and on desktop the side card's
+  // Sky ladder and Upcoming switches (its own toggle is the phone sheet's).
   useEffect(() => {
     const selectUpcoming = (event) => {
       if (event.detail === "upcoming") setViewChoice("upcoming");
+      if (event.detail === "sky") setViewChoice("sky");
     };
     window.addEventListener("strikehike:ladder-view", selectUpcoming);
     return () =>
@@ -107,9 +121,6 @@ export function FutureLadder() {
   }, []);
   const sheetRef = useRef(null);
   const setMobileSheet = useChronoStore((state) => state.setMobileSheet);
-  const activeEventCategory = useChronoStore(
-    (state) => state.activeEventCategory,
-  );
   const setFocusedDate = useChronoStore((state) => state.setFocusedDate);
   const ladderMatches = useChronoStore((state) => state.ladderMatches);
   const ladderStatus = useChronoStore((state) => state.ladderStatus);
@@ -172,26 +183,35 @@ export function FutureLadder() {
       ref={sheetRef}
       className={`${
         mobileSheet === "future"
-          ? "animate-sheet-up fixed inset-x-3 bottom-[8.5rem] z-50 block max-h-[70dvh] overflow-y-auto"
+          ? "animate-sheet-up fixed inset-x-3 bottom-[4.5rem] z-50 block max-h-[70dvh] overflow-y-auto"
           : "hidden"
       } pointer-events-auto lg:static lg:z-auto ${
-        activeEventCategory ? "lg:hidden" : "lg:flex"
-      } lg:min-h-[12rem] lg:flex-1 lg:flex-col lg:w-full lg:max-h-none lg:overflow-visible`}
+        sideTab === "ladder" || sideTab === "upcoming" ? "lg:flex" : "lg:hidden"
+      } lg:min-h-0 lg:flex-1 lg:flex-col lg:w-full lg:max-h-none lg:overflow-hidden`}
     >
       <div
         id="chrono-ladder-sheet"
         data-home-ladder
-        className="overflow-hidden rounded-2xl border border-black/10 bg-white/92 shadow-[0_18px_60px_rgba(20,18,26,0.14)] backdrop-blur-xl dark:border-white/10 dark:bg-[rgb(11_11_18/0.92)] dark:shadow-[0_18px_60px_rgba(0,0,0,0.5)] lg:flex lg:h-full lg:min-h-0 lg:flex-col lg:bg-white/35 lg:dark:bg-black/25"
+        className="overflow-hidden rounded-2xl border border-black/10 bg-white/92 shadow-[0_18px_60px_rgba(20,18,26,0.14)] backdrop-blur-xl dark:border-white/10 dark:bg-[rgb(11_11_18/0.92)] dark:shadow-[0_18px_60px_rgba(0,0,0,0.5)] lg:flex lg:h-full lg:min-h-0 lg:flex-col lg:rounded-none lg:border-0 lg:bg-transparent lg:shadow-none lg:backdrop-blur-none lg:dark:bg-transparent lg:dark:shadow-none"
       >
         <div className="flex shrink-0 items-start justify-between gap-2 border-b border-black/10 px-4 py-3.5 dark:border-white/10">
           <div>
-            <h2
-              id="chrono-ladder-title"
-              tabIndex={-1}
-              className="text-micro font-medium uppercase tracking-[0.14em] text-black/60 focus:outline-none dark:text-white/60"
-            >
-              {view === "sky" ? "Sky ladder" : "Upcoming"}
-            </h2>
+            <div className="flex items-center gap-1.5">
+              <h2
+                id="chrono-ladder-title"
+                tabIndex={-1}
+                className="text-micro font-medium uppercase tracking-[0.14em] text-black/60 focus:outline-none dark:text-white/60"
+              >
+                {view === "sky" ? "Sky ladder" : "Upcoming"}
+              </h2>
+              {view === "sky" ? (
+                <InfoTip
+                  label="What the sky ladder shows"
+                  description={SKY_LADDER_DEFINITION}
+                  align="start"
+                />
+              ) : null}
+            </div>
             <p className="mt-1 text-meta text-black/60 dark:text-white/60 lg:text-[11px] lg:leading-snug">
               {view === "sky"
                 ? "Dates ahead whose sky resembles a past event"
@@ -231,7 +251,7 @@ export function FutureLadder() {
         <div
           role="group"
           aria-label="Events view"
-          className="flex shrink-0 items-center gap-1 border-b border-black/10 px-3 py-2 dark:border-white/10"
+          className="flex shrink-0 items-center gap-1 border-b border-black/10 px-3 py-2 lg:hidden dark:border-white/10"
         >
           <button
             type="button"
