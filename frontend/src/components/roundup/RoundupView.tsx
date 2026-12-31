@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { LocalDateTime } from "@/components/upcoming/LocalDateTime";
 import { ShareButton } from "@/components/reference/ShareButton";
+import { InfoTip } from "@/components/ui/InfoTip";
+import { CORE_INDEX_DEFINITION } from "@/components/regime/regimeUtils";
+import { SKY_ACTIVITY_DEFINITION } from "@/lib/astro/definitions";
 import type {
   Roundup,
   RoundupDate,
@@ -141,7 +144,7 @@ function RoundupViewV1({
           />
           <a
             href="/this-week/rss.xml"
-            className="inline-flex min-h-9 items-center rounded-full border border-(--sh-line-1) px-3 text-micro font-medium text-(--sh-text-2) transition-colors hover:bg-(--sh-hover) hover:text-(--sh-text-1)"
+            className="inline-flex min-h-9 items-center pointer-coarse:min-h-11 rounded-full border border-(--sh-line-1) px-3 text-micro font-medium text-(--sh-text-2) transition-colors hover:bg-(--sh-hover) hover:text-(--sh-text-1)"
           >
             RSS
           </a>
@@ -154,9 +157,16 @@ function RoundupViewV1({
           data-roundup-regime
           className="mt-8 max-w-[760px] rounded-2xl border border-(--sh-line-1) bg-(--sh-surface-card) p-5"
         >
-          <h2 id="roundup-regime" className="text-micro font-medium uppercase tracking-[0.18em] text-(--sh-text-3)">
-            Regime · Core Index
-          </h2>
+          <div className="flex items-center gap-1.5">
+            <h2 id="roundup-regime" className="text-micro font-medium uppercase tracking-[0.18em] text-(--sh-text-3)">
+              Regime · Core Index
+            </h2>
+            <InfoTip
+              label="What the Core Index and its bands mean"
+              description={CORE_INDEX_DEFINITION}
+              align="start"
+            />
+          </div>
           <p className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <span className="text-[2.75rem] font-light leading-none tracking-[-0.04em] text-(--sh-text-1) tabular-nums">
               {signed(roundup.regime.score)}
@@ -371,7 +381,7 @@ function RoundupHeader({
         />
         <a
           href="/this-week/rss.xml"
-          className="inline-flex min-h-9 items-center rounded-full border border-(--sh-line-1) px-3 text-micro font-medium text-(--sh-text-2) transition-colors hover:bg-(--sh-hover) hover:text-(--sh-text-1)"
+          className="inline-flex min-h-9 items-center pointer-coarse:min-h-11 rounded-full border border-(--sh-line-1) px-3 text-micro font-medium text-(--sh-text-2) transition-colors hover:bg-(--sh-hover) hover:text-(--sh-text-1)"
         >
           RSS
         </a>
@@ -427,9 +437,16 @@ function RoundupViewV2({
           data-roundup-regime
           className="mt-8 max-w-[760px] rounded-2xl border border-(--sh-line-1) bg-(--sh-surface-card) p-5"
         >
-          <h2 id="roundup-regime" className="text-micro font-medium uppercase tracking-[0.18em] text-(--sh-text-3)">
-            Regime · Core Index
-          </h2>
+          <div className="flex items-center gap-1.5">
+            <h2 id="roundup-regime" className="text-micro font-medium uppercase tracking-[0.18em] text-(--sh-text-3)">
+              Regime · Core Index
+            </h2>
+            <InfoTip
+              label="What the Core Index and its bands mean"
+              description={CORE_INDEX_DEFINITION}
+              align="start"
+            />
+          </div>
           <p className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <span className="text-[2.75rem] font-light leading-none tracking-[-0.04em] text-(--sh-text-1) tabular-nums">
               {signed(roundup.regime.score)}
@@ -499,9 +516,16 @@ function RoundupViewV2({
           data-roundup-activity
           className="mt-8 max-w-[760px] rounded-2xl border border-(--sh-line-1) bg-(--sh-surface-card) p-5"
         >
-          <h2 id="roundup-activity" className="text-micro font-medium uppercase tracking-[0.18em] text-(--sh-text-3)">
-            Sky activity
-          </h2>
+          <div className="flex items-center gap-1.5">
+            <h2 id="roundup-activity" className="text-micro font-medium uppercase tracking-[0.18em] text-(--sh-text-3)">
+              Sky activity
+            </h2>
+            <InfoTip
+              label="What sky activity means"
+              description={SKY_ACTIVITY_DEFINITION}
+              align="start"
+            />
+          </div>
           <p className="mt-2 text-meta leading-relaxed text-(--sh-text-2)">
             {roundup.lines?.activity}
           </p>
@@ -614,7 +638,7 @@ function RoundupViewV2({
           </h2>
           <Link
             href={roundup.from_record.path}
-            className="mt-2 block text-body font-medium text-(--sh-text-1) underline decoration-current/30 underline-offset-2 hover:decoration-current"
+            className="sh-hit mt-2 block text-body font-medium text-(--sh-text-1) underline decoration-current/30 underline-offset-2 hover:decoration-current"
           >
             {roundup.from_record.title}
           </Link>

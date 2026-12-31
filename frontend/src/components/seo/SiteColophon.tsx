@@ -57,7 +57,7 @@ function WeeklyPromo() {
           href="/this-week"
           prefetch={false}
           data-weekly-promo-link
-          className="inline-flex min-h-10 items-center rounded-full bg-(--sh-weekly-fill) px-4 text-micro font-semibold text-(--sh-weekly-on-fill) transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--sh-weekly)"
+          className="inline-flex min-h-10 items-center rounded-full bg-(--sh-weekly-fill) px-4 pointer-coarse:min-h-11 text-micro font-semibold text-(--sh-weekly-on-fill) transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--sh-weekly)"
         >
           Read this week&apos;s roundup
         </Link>

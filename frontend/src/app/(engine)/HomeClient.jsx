@@ -12,6 +12,7 @@ import { FeedbackModule } from "@/components/FeedbackModule";
 import { FilterControls } from "@/components/FilterControls";
 import { FutureLadder } from "@/components/FutureLadder";
 import { HomeIntro } from "@/components/HomeIntro";
+import { HomeSide } from "@/components/HomeSide";
 import { InfoModule } from "@/components/InfoModule";
 import { MobileDock } from "@/components/MobileDock";
 import { MotionRoot } from "@/components/MotionRoot";
@@ -234,11 +235,25 @@ export default function Home({ snapshotContent }) {
   const [started, setStarted] = useState(false);
   const showPoster = posterMode && phone && !started;
   const showCanvas = !posterMode || (phone ? started : mounted);
+  // From lg the gauge and the bottom bar centre on the orrery's free area
+  // (between the intro and the side card), not on the window.
+  const stageStyle =
+    stage && stage.width >= 1024
+      ? {
+          "--sh-stage-cx": `${Math.round((stage.left + stage.right) / 2)}px`,
+          "--sh-stage-w": `${Math.round(stage.right - stage.left)}px`,
+        }
+      : undefined;
 
   return (
     <MotionRoot>
-      <main className="relative h-full w-full overflow-hidden border-0 p-0">
-      {showPoster ? <OrreryPoster onStart={() => setStarted(true)} /> : null}
+      <main
+        className="relative h-full w-full overflow-hidden border-0 p-0"
+        style={stageStyle}
+      >
+      {showPoster ? (
+        <OrreryPoster stage={stage} onStart={() => setStarted(true)} />
+      ) : null}
       {showCanvas ? (
         <Canvas3D isDark={isDark} mounted={mounted} regimeTone={regimeTone} stage={stage} />
       ) : null}
@@ -251,23 +266,26 @@ export default function Home({ snapshotContent }) {
         gaugeTop={stage?.gaugeTop ?? null}
       />
       <Tooltip />
-      {/* Before the tray in DOM order: forward Tab reaches the dock before the
-          tray's focus-expansion hides it. */}
-      <MobileDock />
-      <TimeControls />
+      {/* The one bottom bar: the panels and view options, then the date.
+          They come before the tray in DOM (and reading) order, so forward Tab
+          reaches them before the tray's focus-expansion hides them. */}
       <div
-        data-home-left-column
-        className="contents lg:fixed lg:bottom-20 lg:left-5 lg:z-30 lg:flex lg:w-[min(18rem,calc(100vw-1.5rem))] lg:flex-col lg:gap-2 lg:top-[23.5rem] xl:top-[21rem]"
+        data-home-bar
+        className="pointer-events-none fixed inset-x-3 bottom-3 z-30 flex items-end justify-center gap-2 sm:inset-x-5 sm:bottom-5 lg:inset-x-auto lg:left-(--sh-stage-cx,50%) lg:-translate-x-1/2"
       >
-        <FilterControls />
-        <FutureLadder />
+        <MobileDock />
+        <ViewControls />
+        <TimeControls />
       </div>
-      <RightPanel />
-      <ViewControls />
+      <HomeSide>
+        <RightPanel />
+        <FutureLadder />
+        <FilterControls />
+      </HomeSide>
       <InfoModule snapshotContent={snapshotContent} />
       <FeedbackModule />
       <SponsorModule />
-      <OnboardingOverlay />
+      <OnboardingOverlay ready={!showPoster} />
       <DateChangeAnnouncer />
       </main>
     </MotionRoot>

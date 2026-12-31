@@ -33,7 +33,7 @@ export function FollowButton({
         themeFollowed(theme, on ? "unfollow" : "follow");
       }}
       className={`inline-flex shrink-0 items-center justify-center gap-1 rounded-full border font-medium transition-colors focus-visible:bg-(--sh-hover) ${
-        compact ? "min-h-9 px-2.5 text-micro" : "min-h-10 px-3 text-micro"
+        compact ? "min-h-9 px-2.5 text-micro pointer-coarse:min-h-11" : "min-h-10 px-3 text-micro pointer-coarse:min-h-11"
       } ${
         on
           ? "border-(--sh-signal-ink)/35 bg-(--sh-selected) text-(--sh-text-1)"

@@ -43,8 +43,9 @@ function engine() {
   return enginePromise;
 }
 
+// Icon-only with a tooltip below xl; from xl the word "Sound" sits beside it.
 const BUTTON =
-  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-(--sh-line-1) bg-(--sh-surface-float) text-(--sh-text-2) shadow-(--sh-shadow-float) backdrop-blur-xl transition-colors hover:bg-(--sh-hover) hover:text-(--sh-text-1) focus-visible:bg-(--sh-hover) focus-visible:text-(--sh-text-1)";
+  "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border min-[1440px]:px-4 border-(--sh-line-1) bg-(--sh-surface-float) text-(--sh-text-2) shadow-(--sh-shadow-float) backdrop-blur-xl transition-colors hover:bg-(--sh-hover) hover:text-(--sh-text-1) focus-visible:bg-(--sh-hover) focus-visible:text-(--sh-text-1)";
 
 function SoundIcon({ on }: { on: boolean }) {
   if (on) {
@@ -154,9 +155,16 @@ export function SoundToggle() {
         aria-controls={open ? "site-sound-panel" : undefined}
         aria-label={label}
         data-sound={choice}
+        title={on ? "Sound on" : "Sound off"}
         className={BUTTON}
       >
         <SoundIcon on={on} />
+        <span
+          aria-hidden="true"
+          className="hidden text-micro font-medium uppercase tracking-[0.1em] min-[1440px]:inline"
+        >
+          Sound
+        </span>
       </button>
 
       {open ? (

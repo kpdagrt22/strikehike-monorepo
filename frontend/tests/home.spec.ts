@@ -11,7 +11,9 @@ const VIEWS = [
   { label: "Convergence", href: "/convergence" },
   { label: "Patterns", href: "/patterns" },
   { label: "Upcoming", href: "/upcoming" },
+  { label: "Tested", href: "/tested" },
 ];
+type SideTab = "alignment" | "ladder" | "upcoming" | "archive";
 
 function watchErrors(page: Page) {
   const errors: string[] = [];
@@ -52,25 +54,25 @@ async function setupHome(
     height,
     theme = "dark",
     returning = false,
-    archiveOpen = false,
+    side = "ladder",
     probe = false,
   }: {
     width: number;
     height: number;
     theme?: "dark" | "light";
     returning?: boolean;
-    archiveOpen?: boolean;
+    side?: SideTab;
     probe?: boolean;
   },
 ) {
   await page.addInitScript(
-    ({ theme: nextTheme, seen, open }) => {
+    ({ theme: nextTheme, seen, tab }) => {
       localStorage.setItem("strikehike-theme", nextTheme);
-      localStorage.setItem("strikehike:home:archive-open", open ? "1" : "0");
+      localStorage.setItem("strikehike:home:side-tab", tab);
       if (seen) localStorage.setItem("hasSeenIntro", "1");
       else localStorage.removeItem("hasSeenIntro");
     },
-    { theme, seen: returning, open: archiveOpen },
+    { theme, seen: returning, tab: side },
   );
   await page.emulateMedia({ colorScheme: theme });
   await page.setViewportSize({ width, height });
@@ -79,14 +81,17 @@ async function setupHome(
   await expect(page.locator("[data-home-intro]")).toBeVisible();
   await expect(page.locator('[data-hud="gauge"]')).toBeVisible();
   if (width >= 1024) {
-    await expect(page.locator("#chrono-events-sheet")).toBeVisible();
-    await expect(page.locator("#chrono-events-sheet")).toContainText(
-      "159 moments",
+    // From lg the secondary panels are one side card, one section at a time.
+    await expect(page.locator("[data-home-side]")).toBeVisible();
+    await expect(page.locator(`[data-side-tab="${side}"]`)).toHaveAttribute(
+      "aria-pressed",
+      "true",
     );
-    await expect(page.locator("#chrono-archive-toggle")).toHaveAttribute(
-      "aria-expanded",
-      archiveOpen ? "true" : "false",
-    );
+    if (side === "archive") {
+      await expect(page.locator("#chrono-events-sheet")).toContainText(
+        "159 curated moments",
+      );
+    }
   }
   if (returning && width < 640) {
     await expect(
@@ -99,8 +104,9 @@ async function readSurfaceBoxes(
   page: Page,
   width: number,
 ): Promise<Record<string, Box>> {
+  // From lg the views are the pill; below it they are in the Menu.
   const nav =
-    width >= 640 ? '[data-shell="nav-pill"]' : '[data-shell="nav-row"]';
+    width >= 1024 ? '[data-shell="nav-pill"]' : '[data-shell="menu"]';
   // The flame aura is a soft, mostly transparent glow, not a solid panel: it
   // is checked separately against the nav (assertAuraClearsNav) and against
   // every body disc (the clearance suite), so this all-pairs matrix uses the
@@ -117,6 +123,7 @@ async function readSurfaceBoxes(
     ["feedback", "[data-home-feedback]"],
     ["sponsor", "[data-home-sponsor]"],
     ["dock", '[data-hud="dock"]'],
+    ["view", '[data-hud="view-controls"]'],
     ["timeline", '[data-hud="timeline"]'],
   ];
   const boxes: Record<string, Box> = {};
@@ -389,17 +396,20 @@ test.describe("home overlap matrix", () => {
 
         if (width >= 1024) {
           await assertAuraClearsNav(page, width);
-          const toggle = page.locator("#chrono-archive-toggle");
-          await toggle.click();
-          await expect(toggle).toHaveAttribute("aria-expanded", "true");
-          await page.waitForTimeout(150);
-          const open = await readSurfaceBoxes(page, width);
-          console.log(
-            `home boxes ${label} ${returning ? "returning" : "first"} open`,
-            JSON.stringify(open),
-          );
-          assertNoOverlaps(open);
-          await assertFootnoteAndFeedback(page);
+          // Every section of the side card, in turn.
+          for (const tab of ["alignment", "upcoming", "archive"] as const) {
+            const button = page.locator(`[data-side-tab="${tab}"]`);
+            await button.click();
+            await expect(button).toHaveAttribute("aria-pressed", "true");
+            await page.waitForTimeout(150);
+            const open = await readSurfaceBoxes(page, width);
+            console.log(
+              `home boxes ${label} ${returning ? "returning" : "first"} ${tab}`,
+              JSON.stringify(open),
+            );
+            assertNoOverlaps(open);
+            await assertFootnoteAndFeedback(page);
+          }
         }
 
         if (width < 640 && returning) {
@@ -438,7 +448,7 @@ test.describe("home overlap matrix", () => {
   }
 });
 
-test("the desktop archive is closed by default and remembers its state", async ({
+test("the desktop side card opens on the sky ladder and remembers the section", async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -449,26 +459,33 @@ test("the desktop archive is closed by default and remembers its state", async (
   await mockHomeData(page);
   await page.goto("/", { waitUntil: "networkidle" });
 
-  const toggle = page.locator("#chrono-archive-toggle");
-  const body = page.locator("#chrono-archive-body");
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
-  await expect(body).toBeHidden();
+  const ladderTab = page.locator('[data-side-tab="ladder"]');
+  const archiveTab = page.locator('[data-side-tab="archive"]');
+  const ladder = page.locator("#chrono-ladder-sheet");
+  const archive = page.locator("#chrono-events-sheet");
+  await expect(ladderTab).toHaveAttribute("aria-pressed", "true");
+  await expect(ladder).toBeVisible();
+  await expect(page.locator("[data-ladder-footnote]")).toBeVisible();
+  await expect(archive).toBeHidden();
 
-  await toggle.click();
-  await expect(toggle).toHaveAttribute("aria-expanded", "true");
-  await expect(body).toBeVisible();
-
-  await page.reload({ waitUntil: "networkidle" });
-  await expect(toggle).toHaveAttribute("aria-expanded", "true");
-  await expect(body).toBeVisible();
-
-  await toggle.click();
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
-  await expect(body).toBeHidden();
+  await archiveTab.click();
+  await expect(archiveTab).toHaveAttribute("aria-pressed", "true");
+  await expect(archive).toBeVisible();
+  await expect(archive).toContainText("159 curated moments");
+  await expect(ladder).toBeHidden();
 
   await page.reload({ waitUntil: "networkidle" });
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
-  await expect(body).toBeHidden();
+  await expect(archiveTab).toHaveAttribute("aria-pressed", "true");
+  await expect(archive).toBeVisible();
+
+  await page.locator('[data-side-tab="alignment"]').click();
+  await expect(page.locator("#chrono-alignment-sheet")).toBeVisible();
+  await expect(archive).toBeHidden();
+
+  await ladderTab.click();
+  await expect(ladder).toBeVisible();
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(ladderTab).toHaveAttribute("aria-pressed", "true");
 });
 
 test.describe("home axe", () => {
@@ -525,12 +542,17 @@ test.describe("navigation is one action", () => {
       const errors = watchErrors(page);
       await page.setViewportSize({ width, height });
       await page.goto("/", { waitUntil: "networkidle" });
+      // From lg the views are the pill; on a phone they are the Menu's first
+      // group, one tap away.
+      const phone = width < 1024;
       const nav = page.locator(
-        width < 640 ? '[data-shell="nav-row"]' : '[data-shell="nav-pill"]',
+        phone ? '#site-nav-menu nav[aria-label="Views"]' : '[data-shell="nav-pill"]',
       );
+      const menu = page.locator('[data-shell="menu"]');
       // One navigation per view: each click starts from the page the previous
       // click landed on, so only / is loaded once.
       for (const view of [...VIEWS.slice(1), VIEWS[0]]) {
+        if (phone) await menu.click();
         const link = nav
           .getByRole("link", { name: view.label, exact: true })
           .first();
@@ -547,9 +569,11 @@ test.describe("navigation is one action", () => {
         await expect
           .poll(() => new URL(page.url()).pathname)
           .toBe(view.href);
+        if (phone) await menu.click();
         await expect(
           nav.getByRole("link", { name: view.label, exact: true }).first(),
         ).toHaveAttribute("aria-current", "page");
+        if (phone) await page.keyboard.press("Escape");
       }
       expect(errors).toEqual([]);
     });
@@ -592,13 +616,13 @@ test("Disclaimer is reachable from the menu", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await home(page);
   const menu = page.locator("#site-nav-menu");
-  await page.getByRole("button", { name: "StrikeHike menu" }).click();
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
   await expect(menu).toBeVisible();
   await menu.getByRole("link", { name: "Disclaimer", exact: true }).click();
   await expect
     .poll(() => new URL(page.url()).pathname)
     .toBe("/disclaimer");
-  await page.getByRole("button", { name: "StrikeHike menu" }).click();
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
   await expect(
     menu.getByRole("link", { name: "Disclaimer", exact: true }),
   ).toHaveAttribute("aria-current", "page");
@@ -636,7 +660,6 @@ test.describe("home review screenshots", () => {
       test(`first visit with hint, ${scheme} ${label}`, async ({ page }) => {
         await page.addInitScript((theme) => {
           localStorage.setItem("strikehike-theme", theme);
-          localStorage.setItem("strikehike:home:archive-open", "0");
         }, scheme);
         await page.emulateMedia({ colorScheme: scheme });
         await page.setViewportSize({ width, height });
@@ -651,7 +674,6 @@ test.describe("home review screenshots", () => {
         await page.addInitScript((theme) => {
           localStorage.setItem("strikehike-theme", theme);
           localStorage.setItem("hasSeenIntro", "1");
-          localStorage.setItem("strikehike:home:archive-open", "0");
         }, scheme);
         await page.emulateMedia({ colorScheme: scheme });
         await page.setViewportSize({ width, height });
@@ -670,22 +692,22 @@ test.describe("home review screenshots", () => {
   }
 });
 
-test("archive open, light desktop", async ({ page }) => {
+test("side card archive, light desktop", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("strikehike-theme", "light");
     localStorage.setItem("hasSeenIntro", "1");
-    localStorage.setItem("strikehike:home:archive-open", "1");
+    localStorage.setItem("strikehike:home:side-tab", "archive");
   });
   await page.emulateMedia({ colorScheme: "light" });
   await page.setViewportSize({ width: 1440, height: 900 });
   await home(page);
-  await expect(page.locator("#chrono-archive-toggle")).toHaveAttribute(
-    "aria-expanded",
+  await expect(page.locator('[data-side-tab="archive"]')).toHaveAttribute(
+    "aria-pressed",
     "true",
   );
-  await expect(page.locator("#chrono-archive-body")).toBeVisible();
+  await expect(page.locator("#chrono-events-sheet")).toBeVisible();
   await page.screenshot({
-    path: "smoke-screens/home-archive-open-light-desktop.png",
+    path: "smoke-screens/home-side-archive-light-desktop.png",
   });
 });
 
@@ -705,7 +727,7 @@ test.describe("navigation review screenshots", () => {
       });
     });
 
-    test(`header nav phone and scrolled row, ${scheme}`, async ({ page }) => {
+    test(`header nav phone and menu, ${scheme}`, async ({ page }) => {
       await page.addInitScript((theme) => {
         localStorage.setItem("strikehike-theme", theme);
         localStorage.setItem("hasSeenIntro", "1");
@@ -717,6 +739,12 @@ test.describe("navigation review screenshots", () => {
         path: `smoke-screens/header-nav-390-${scheme}.png`,
         clip: { x: 0, y: 0, width: 390, height: 124 },
       });
+      await page.locator('[data-shell="menu"]').click();
+      await expect(page.locator("#site-nav-menu")).toBeVisible();
+      await page.screenshot({
+        path: `smoke-screens/header-menu-390-${scheme}.png`,
+      });
+      await page.keyboard.press("Escape");
       await page.goto("/upcoming", { waitUntil: "networkidle" });
       await page.waitForTimeout(300);
       await page.screenshot({
@@ -787,12 +815,14 @@ test.describe("home orrery clearance", () => {
 
   for (const size of sizes) {
     for (const returning of [false, true]) {
-      for (const archiveOpen of size.desktop ? [false, true] : [false]) {
+      for (const side of size.desktop
+        ? (["ladder", "alignment"] as const)
+        : (["ladder"] as const)) {
         const visit = returning ? "return" : "first";
-        const suffix = archiveOpen ? "-archive-open" : "";
+        const suffix = side === "ladder" ? "" : `-${side}`;
         const deploy =
           !returning &&
-          !archiveOpen &&
+          side === "ladder" &&
           (size.label === "1280x720" || size.label === "390x844");
         test(`orrery clear, ${size.label}, ${visit}${suffix}`, {
           tag: deploy ? "@deploy" : [],
@@ -804,7 +834,7 @@ test.describe("home orrery clearance", () => {
             width: size.width,
             height: size.height,
             returning,
-            archiveOpen,
+            side,
             probe: true,
           });
           await page.waitForSelector('[data-orrery-ready="true"]', {
@@ -885,12 +915,12 @@ test.describe("home orrery clearance", () => {
           expect(orbit.y + orbit.height, "orbit bottom").toBeLessThanOrEqual(
             size.height,
           );
-          for (const side of ["left column", "right panel"]) {
-            if (!boxes[side]) continue;
+          for (const column of ["side card"]) {
+            if (!boxes[column]) continue;
             expect(
-              rectIntersects(boxes[side], orbit),
-              `orbit under ${side}: ${JSON.stringify({
-                side: boxes[side],
+              rectIntersects(boxes[column], orbit),
+              `orbit under ${column}: ${JSON.stringify({
+                column: boxes[column],
                 orbit,
               })}`,
             ).toBe(false);

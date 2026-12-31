@@ -2,7 +2,9 @@
 
 import { assetCompared, cycleMapToggled } from "@/lib/analytics/events";
 import dynamic from "next/dynamic";
+import { InfoTip } from "@/components/ui/InfoTip";
 import {
+  CORE_INDEX_DEFINITION,
   coreIndexTone,
   formatDate,
   formatSigned,
@@ -142,10 +144,17 @@ export function MacroHUD({
           {/* One readout, one date: "Now" at rest, the hovered week while
               scrubbing, with the band label inside it (not a second block). */}
           <div className="min-w-0 xl:max-w-[520px]" data-regime-readout="">
-          <p className="text-micro font-medium uppercase tracking-[0.2em] text-black/60 dark:text-white/60">
-            {hovering ? "Hovered" : activeCrash ? "Window start" : "Now"}
-            {point?.date ? ` · week of ${formatDate(point.date)}` : ""}
-          </p>
+          <div className="flex items-center gap-1.5">
+            <p className="text-micro font-medium uppercase tracking-[0.2em] text-black/60 dark:text-white/60">
+              {hovering ? "Hovered" : activeCrash ? "Window start" : "Now"}
+              {point?.date ? ` · week of ${formatDate(point.date)}` : ""}
+            </p>
+            <InfoTip
+              label="What the Core Index and its bands mean"
+              description={CORE_INDEX_DEFINITION}
+              align="start"
+            />
+          </div>
           <div className="mt-1 flex flex-wrap items-end gap-x-3 gap-y-1">
             <div className="flex items-end gap-1.5 sm:gap-2">
               {/* A fixed five-character box (a signed score with one decimal,
@@ -290,7 +299,7 @@ export function MacroHUD({
                           onShownToggle?.(key);
                         }
                       }}
-                      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-0.5 py-1 text-micro font-medium transition-colors duration-200 aria-disabled:cursor-default sm:px-2 lg:gap-1.5 lg:px-2.5 ${
+                      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-0.5 py-1 pointer-coarse:min-h-11 text-micro font-medium transition-colors duration-200 aria-disabled:cursor-default sm:px-2 lg:gap-1.5 lg:px-2.5 ${
                         checked
                           ? "text-black/80 dark:text-white/85"
                           : "text-black/60 hover:text-black/75 focus-visible:text-black/75 dark:text-white/60 dark:hover:text-white/75 dark:focus-visible:text-white/75"
@@ -317,7 +326,7 @@ export function MacroHUD({
                       onAssetChange?.(key);
                     }}
                     aria-pressed={selected}
-                    className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-0.5 py-1 text-micro font-medium transition-[background-color,color] duration-200 sm:px-2 lg:gap-1.5 lg:px-2.5 ${
+                    className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-0.5 py-1 pointer-coarse:min-h-11 text-micro font-medium transition-[background-color,color] duration-200 sm:px-2 lg:gap-1.5 lg:px-2.5 ${
                       selected
                         ? "bg-white/80 text-(--asset-light) dark:bg-(--asset-dark)/12 dark:text-(--asset-dark)"
                         : "text-black/60 hover:text-black/75 focus-visible:text-black/75 dark:text-white/60 dark:hover:text-white/75 dark:focus-visible:text-white/75"
@@ -344,7 +353,7 @@ export function MacroHUD({
               }}
               aria-pressed={compareAssets}
               aria-label="Compare assets"
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-1.5 py-1.5 text-micro font-medium sm:px-3 transition-colors ${
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-1.5 py-1.5 pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:justify-center text-micro font-medium sm:px-3 transition-colors ${
                 compareAssets
                   ? "border-black/10 bg-black/[0.07] text-[#14121a] dark:border-white/10 dark:bg-white/[0.08] dark:text-[#f2ede4]"
                   : "border-black/5 text-black/60 hover:bg-black/[0.04] hover:text-black/75 focus-visible:bg-black/[0.04] focus-visible:text-black/75 dark:border-white/5 dark:text-white/60 dark:hover:bg-white/[0.06] dark:hover:text-white/75 dark:focus-visible:bg-white/[0.06] dark:focus-visible:text-white/75"
@@ -381,7 +390,7 @@ export function MacroHUD({
                     type="button"
                     onClick={() => onValueModeChange?.(mode)}
                     aria-pressed={selected}
-                    className={`whitespace-nowrap rounded-full px-0.5 py-1 text-micro font-medium transition-[background-color,color] duration-200 sm:px-2 lg:px-2.5 ${
+                    className={`whitespace-nowrap rounded-full px-0.5 py-1 pointer-coarse:min-h-11 text-micro font-medium transition-[background-color,color] duration-200 sm:px-2 lg:px-2.5 ${
                       selected
                         ? "bg-white/80 text-[#14121a] dark:bg-white/[0.08] dark:text-[#f2ede4]"
                         : "text-black/60 hover:text-black/75 focus-visible:text-black/75 dark:text-white/60 dark:hover:text-white/75 dark:focus-visible:text-white/75"
@@ -404,7 +413,7 @@ export function MacroHUD({
               aria-pressed={cycleOn}
               aria-label="Cycle map"
               title="The 90-day cycle map in the readout"
-              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-1.5 py-1.5 text-micro font-medium sm:px-3 transition-colors ${
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-1.5 py-1.5 pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:justify-center text-micro font-medium sm:px-3 transition-colors ${
                 cycleOn
                   ? "border-black/10 bg-black/[0.07] text-[#14121a] dark:border-white/10 dark:bg-white/[0.08] dark:text-[#f2ede4]"
                   : "border-black/5 text-black/60 hover:bg-black/[0.04] hover:text-black/75 focus-visible:bg-black/[0.04] focus-visible:text-black/75 dark:border-white/5 dark:text-white/60 dark:hover:bg-white/[0.06] dark:hover:text-white/75 dark:focus-visible:bg-white/[0.06] dark:focus-visible:text-white/75"

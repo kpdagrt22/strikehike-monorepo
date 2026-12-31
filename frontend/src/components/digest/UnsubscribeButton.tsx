@@ -34,7 +34,7 @@ export function UnsubscribeButton({ token }: { token: string }) {
         onClick={unsubscribe}
         disabled={state === "sending" || !token}
         data-digest-unsubscribe
-        className="inline-flex min-h-9 items-center rounded-full border border-(--sh-line-1) px-3 text-micro font-medium text-(--sh-text-1) transition-colors hover:bg-(--sh-hover) disabled:cursor-not-allowed disabled:opacity-40"
+        className="inline-flex min-h-9 items-center pointer-coarse:min-h-11 rounded-full border border-(--sh-line-1) px-3 text-micro font-medium text-(--sh-text-1) transition-colors hover:bg-(--sh-hover) disabled:cursor-not-allowed disabled:opacity-40"
       >
         {state === "sending" ? "Unsubscribing…" : "Unsubscribe me"}
       </button>

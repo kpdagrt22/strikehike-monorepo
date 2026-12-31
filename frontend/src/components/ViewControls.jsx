@@ -5,10 +5,14 @@ import { getRegimeToneLabel } from "@/lib/regimeTone";
 import { viewOpened } from "@/lib/analytics/events";
 import { useChronoStore } from "@/store/chronoStore";
 
-const VIEWS = [
+// The two camera framings, shared by the desktop pill and the phone's View
+// menu. The hint is a plain word for what each one shows.
+export const VIEW_MODES = [
   {
     id: "orbital",
     label: "Orbital view",
+    short: "Orbital",
+    hint: "tilted",
     icon: (
       <>
         <ellipse cx="12" cy="12" rx="8.5" ry="4.2" transform="rotate(-24 12 12)" />
@@ -20,6 +24,8 @@ const VIEWS = [
   {
     id: "zenith",
     label: "Zenith view",
+    short: "Zenith",
+    hint: "from above",
     icon: (
       <>
         <circle cx="12" cy="12" r="7.5" />
@@ -30,13 +36,18 @@ const VIEWS = [
   },
 ];
 
+const SELECTED =
+  "bg-black/[0.07] text-[#14121a] dark:bg-white/[0.08] dark:text-[#f2ede4]";
+const REST =
+  "text-black/60 hover:bg-black/[0.04] hover:text-[#14121a] focus-visible:bg-black/[0.04] focus-visible:text-[#14121a] dark:text-white/60 dark:hover:bg-white/[0.06] dark:hover:text-[#f2ede4] dark:focus-visible:bg-white/[0.06] dark:focus-visible:text-[#f2ede4]";
+
 /**
- * The regime-overlay toggle. Desktop shows it in the view pill with its label;
- * the mobile dock uses the compact 44px icon variant. Both share the same
- * accessible name, aria-pressed state, title strings and tone dot, and only
- * one of them is ever visible.
+ * The regime-overlay toggle. The desktop pill shows it with its word; the
+ * phone's View menu shows it as a full row with a line on what it does. Both
+ * share the accessible name, aria-pressed state, title strings and tone dot,
+ * and only one of them is ever visible.
  */
-export function RegimeOverlayButton({ compact = false }) {
+export function RegimeOverlayButton({ variant = "pill" }) {
   const regimeOverlay = useChronoStore((state) => state.regimeOverlay);
   const regimeTone = useChronoStore((state) => state.regimeTone);
   const regimeOverlayStatus = useChronoStore(
@@ -71,73 +82,86 @@ export function RegimeOverlayButton({ compact = false }) {
             ? `Regime overlay: ${toneLabel}`
             : "Regime overlay";
 
-  const stateClass = regimeOverlay
-    ? "bg-black/[0.07] text-[#14121a] dark:bg-white/[0.08] dark:text-[#f2ede4]"
-    : "text-black/60 hover:bg-black/[0.04] hover:text-[#14121a] focus-visible:bg-black/[0.04] focus-visible:text-[#14121a] dark:text-white/60 dark:hover:bg-white/[0.06] dark:hover:text-[#f2ede4] dark:focus-visible:bg-white/[0.06] dark:focus-visible:text-[#f2ede4]";
+  const onClick = (event) => {
+    if (!regimeOverlay) {
+      viewOpened("regime_overlay", event.detail === 0 ? "keyboard" : "click");
+    }
+    setRegimeOverlay(!regimeOverlay);
+  };
+
+  if (variant === "row") {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        aria-pressed={regimeOverlay}
+        aria-label="Toggle regime overlay"
+        title={overlayTitle}
+        className={`flex min-h-11 w-full items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors duration-[140ms] ${
+          regimeOverlay ? SELECTED : REST
+        }`}
+      >
+        <span
+          className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${dotClass}`}
+          aria-hidden="true"
+        />
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center justify-between gap-2 text-meta font-medium">
+            Regime tint
+            <span className="text-micro font-normal uppercase tracking-[0.1em] text-black/60 dark:text-white/60">
+              {regimeOverlay ? "On" : "Off"}
+            </span>
+          </span>
+          <span
+            aria-hidden="true"
+            className="mt-0.5 block text-micro font-normal leading-snug text-black/60 dark:text-white/60"
+          >
+            Tints the orbit trails by the macro regime on this date.
+          </span>
+        </span>
+      </button>
+    );
+  }
 
   return (
     <button
       type="button"
-      onClick={(event) => {
-        if (!regimeOverlay) {
-          viewOpened(
-            "regime_overlay",
-            event.detail === 0 ? "keyboard" : "click",
-          );
-        }
-        setRegimeOverlay(!regimeOverlay);
-      }}
+      onClick={onClick}
       aria-pressed={regimeOverlay}
       aria-label="Toggle regime overlay"
       title={overlayTitle}
-      className={
-        compact
-          ? `relative grid h-11 w-11 place-items-center rounded-full transition-colors duration-[140ms] ${stateClass}`
-          : `flex h-11 items-center gap-2 rounded-full border border-transparent px-2.5 text-micro font-medium uppercase tracking-[0.14em] transition-colors duration-[140ms] ${stateClass}`
-      }
+      className={`flex h-11 items-center gap-2 rounded-full border border-transparent px-3 text-micro font-medium uppercase tracking-[0.14em] transition-colors duration-[140ms] ${
+        regimeOverlay ? SELECTED : REST
+      }`}
     >
-      {compact ? (
-        <>
-          <svg
-            viewBox="0 0 24 24"
-            className="h-4 w-4"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.25"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="m12 4.5 8 4-8 4-8-4 8-4Z" />
-            <path d="m4 12.5 8 4 8-4" />
-            <path d="m4 16.5 8 4 8-4" />
-          </svg>
-          <span
-            className={`absolute right-2.5 top-2.5 h-1.5 w-1.5 rounded-full ${dotClass}`}
-            aria-hidden="true"
-          />
-        </>
-      ) : (
-        <>
-          <span
-            className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotClass}`}
-            aria-hidden="true"
-          />
-          Regime
-        </>
-      )}
+      <span
+        className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotClass}`}
+        aria-hidden="true"
+      />
+      Regime
     </button>
   );
 }
 
+/**
+ * Desktop: the camera framings and the regime tint, each with its word, in
+ * the bottom bar beside the date. Hidden while the date tray is open, which
+ * takes the bar's width.
+ */
 export function ViewControls() {
   const cameraView = useChronoStore((state) => state.cameraView);
   const setCameraView = useChronoStore((state) => state.setCameraView);
+  const expanded = useChronoStore((state) => state.timeControlsExpanded);
+
+  if (expanded) return null;
 
   return (
-    <div className="pointer-events-auto fixed bottom-24 right-5 z-30 hidden lg:block">
-      <div className="flex items-center gap-1 rounded-full border border-black/10 bg-white/45 p-1 shadow-[0_16px_50px_rgba(20,18,26,0.14)] backdrop-blur-xl dark:border-white/10 dark:bg-black/30 dark:shadow-[0_16px_50px_rgba(0,0,0,0.45)]">
-        {VIEWS.map((view) => {
+    <div
+      data-hud="view-controls"
+      className="pointer-events-auto hidden lg:block"
+    >
+      <div className="flex items-center gap-0.5 rounded-full border border-black/10 bg-white/45 p-1 shadow-[0_16px_50px_rgba(20,18,26,0.14)] backdrop-blur-xl dark:border-white/10 dark:bg-black/30 dark:shadow-[0_16px_50px_rgba(0,0,0,0.45)]">
+        {VIEW_MODES.map((view) => {
           const active = cameraView === view.id;
 
           return (
@@ -147,17 +171,15 @@ export function ViewControls() {
               onClick={() => setCameraView(view.id)}
               aria-label={view.label}
               aria-pressed={active}
-              title={view.label}
+              title={`${view.label}: ${view.hint}`}
               whileTap={{ scale: 0.97 }}
-              className={`relative grid h-11 w-11 place-items-center rounded-full transition-colors duration-[140ms] ${
-                active
-                  ? "bg-black/[0.07] text-[#14121a] dark:bg-white/[0.08] dark:text-[#f2ede4]"
-                  : "text-black/60 hover:bg-black/[0.04] hover:text-[#14121a] focus-visible:bg-black/[0.04] focus-visible:text-[#14121a] dark:text-white/60 dark:hover:bg-white/[0.06] dark:hover:text-[#f2ede4] dark:focus-visible:bg-white/[0.06] dark:focus-visible:text-[#f2ede4]"
+              className={`relative flex h-11 items-center gap-2 rounded-full px-3 text-micro font-medium uppercase tracking-[0.14em] transition-colors duration-[140ms] ${
+                active ? SELECTED : REST
               }`}
             >
               <svg
                 viewBox="0 0 24 24"
-                className="h-4 w-4"
+                className="h-4 w-4 shrink-0"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1.2"
@@ -166,12 +188,7 @@ export function ViewControls() {
               >
                 {view.icon}
               </svg>
-              {active ? (
-                <span
-                  className="absolute bottom-1.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-current"
-                  aria-hidden="true"
-                />
-              ) : null}
+              {view.short}
             </motion.button>
           );
         })}

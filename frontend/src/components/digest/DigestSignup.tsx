@@ -127,7 +127,7 @@ export function DigestSignup({ surface = "this_week" }: { surface?: Surface }) {
           <button
             type="submit"
             disabled={!consent || !email.trim() || state === "sending"}
-            className="inline-flex min-h-10 items-center rounded-full bg-(--sh-weekly-fill) px-4 text-micro font-semibold text-(--sh-weekly-on-fill) transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--sh-weekly) disabled:cursor-not-allowed disabled:opacity-45"
+            className="inline-flex min-h-10 items-center rounded-full bg-(--sh-weekly-fill) px-4 pointer-coarse:min-h-11 text-micro font-semibold text-(--sh-weekly-on-fill) transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--sh-weekly) disabled:cursor-not-allowed disabled:opacity-45"
           >
             {state === "sending" ? "Sending…" : "Subscribe"}
           </button>

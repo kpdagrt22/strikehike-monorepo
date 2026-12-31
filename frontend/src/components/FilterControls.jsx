@@ -7,7 +7,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   CATEGORY_ORDER,
   categoryTone,
@@ -16,10 +16,9 @@ import { dateTravelled, viewOpened } from "@/lib/analytics/events";
 import { useDismissable } from "@/hooks/useDismissable";
 import { useChronoStore } from "@/store/chronoStore";
 
-// Desktop keeps the flyout beside the archive; below lg the category's events
-// open inline under the tapped row, inside the visible sheet.
+// A category's events open inline under the tapped row: inside the phone
+// sheet, and inside the desktop side card (HomeSide).
 const DESKTOP_QUERY = "(min-width: 1024px)";
-const ARCHIVE_OPEN_KEY = "strikehike:home:archive-open";
 
 function subscribeDesktop(onChange) {
   const query = window.matchMedia(DESKTOP_QUERY);
@@ -29,22 +28,6 @@ function subscribeDesktop(onChange) {
 
 const getDesktop = () => window.matchMedia(DESKTOP_QUERY).matches;
 const getDesktopOnServer = () => true;
-
-function subscribeArchive(onChange) {
-  window.addEventListener("storage", onChange);
-  return () => window.removeEventListener("storage", onChange);
-}
-
-function getArchiveOpen() {
-  try {
-    const saved = window.localStorage.getItem(ARCHIVE_OPEN_KEY);
-    return saved === "1" || saved === "true";
-  } catch {
-    return false;
-  }
-}
-
-const getArchiveOpenOnServer = () => false;
 
 const categoryButtonId = (category) =>
   `chrono-category-${category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
@@ -61,13 +44,6 @@ export function FilterControls() {
   const [error, setError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [activeCategory, setActiveCategory] = useState(null);
-  const storedArchiveOpen = useSyncExternalStore(
-    subscribeArchive,
-    getArchiveOpen,
-    getArchiveOpenOnServer,
-  );
-  const [archiveOverride, setArchiveOverride] = useState(null);
-  const archiveOpen = archiveOverride ?? storedArchiveOpen;
   const sheetRef = useRef(null);
   const regionRef = useRef(null);
   // Set when the keyboard opens a category's flyout on desktop, so focus can
@@ -79,6 +55,7 @@ export function FilterControls() {
     getDesktopOnServer,
   );
   const mobileSheet = useChronoStore((state) => state.mobileSheet);
+  const sideTab = useChronoStore((state) => state.sideTab);
   const setMobileSheet = useChronoStore((state) => state.setMobileSheet);
   const setActiveEventCategory = useChronoStore(
     (state) => state.setActiveEventCategory,
@@ -128,11 +105,11 @@ export function FilterControls() {
     return () => controller.abort();
   }, [reloadKey]);
 
-  // Below lg the inline events can open beneath the sheet's fold.
+  // The inline events can open beneath the sheet's (or the card's) fold.
   useEffect(() => {
-    if (isDesktop || !activeCategory) return;
+    if (!activeCategory) return;
     regionRef.current?.scrollIntoView({ block: "nearest" });
-  }, [activeCategory, isDesktop]);
+  }, [activeCategory]);
 
   // The desktop flyout sits apart from its category: move keyboard focus into
   // it. Esc hands focus back to the category.
@@ -156,17 +133,6 @@ export function FilterControls() {
     activeCategory && categories[activeCategory]
       ? categories[activeCategory]
       : [];
-
-  const toggleArchive = () => {
-    const next = !archiveOpen;
-    if (!next) setActiveCategory(null);
-    setArchiveOverride(next);
-    try {
-      window.localStorage.setItem(ARCHIVE_OPEN_KEY, next ? "1" : "0");
-    } catch {
-      // The toggle still works for this visit.
-    }
-  };
 
   const toggleCategory = (category, method = "click") => {
     if (activeCategory !== category) viewOpened("archive", method);
@@ -294,53 +260,19 @@ export function FilterControls() {
       ref={sheetRef}
       className={`${
         mobileSheet === "archive"
-          ? "animate-sheet-up fixed inset-x-3 bottom-[8.5rem] z-50 block"
+          ? "animate-sheet-up fixed inset-x-3 bottom-[4.5rem] z-50 block"
           : "hidden"
-      } pointer-events-auto lg:static lg:z-auto lg:flex lg:min-h-0 lg:w-full lg:max-h-none lg:flex-col`}
+      } pointer-events-auto lg:static lg:z-auto ${
+        sideTab === "archive" ? "lg:flex" : "lg:hidden"
+      } lg:min-h-0 lg:flex-1 lg:w-full lg:max-h-none lg:flex-col`}
     >
       <div className="relative lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
         <div
           id="chrono-events-sheet"
           data-home-archive
-          className="rounded-2xl border border-black/10 bg-white/92 p-1.5 shadow-[0_18px_60px_rgba(20,18,26,0.14)] backdrop-blur-xl max-lg:max-h-[70dvh] max-lg:overflow-y-auto max-lg:overscroll-contain dark:border-white/10 dark:bg-[rgb(11_11_18/0.92)] dark:shadow-[0_18px_60px_rgba(0,0,0,0.5)] lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-hidden lg:bg-white/45 lg:dark:bg-black/25"
+          className="rounded-2xl border border-black/10 bg-white/92 p-1.5 shadow-[0_18px_60px_rgba(20,18,26,0.14)] backdrop-blur-xl max-lg:max-h-[70dvh] max-lg:overflow-y-auto max-lg:overscroll-contain dark:border-white/10 dark:bg-[rgb(11_11_18/0.92)] dark:shadow-[0_18px_60px_rgba(0,0,0,0.5)] lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-hidden lg:rounded-none lg:border-0 lg:bg-transparent lg:p-1.5 lg:shadow-none lg:backdrop-blur-none lg:dark:bg-transparent lg:dark:shadow-none"
         >
-          {isDesktop ? (
-            <h2
-              id="chrono-archive-title"
-              tabIndex={-1}
-              className="shrink-0 text-micro font-medium uppercase tracking-[0.14em] text-black/60 focus:outline-none dark:text-white/60"
-            >
-              <button
-                id="chrono-archive-toggle"
-                type="button"
-                onClick={toggleArchive}
-                aria-expanded={archiveOpen}
-                aria-controls="chrono-archive-body"
-                className="flex min-h-11 w-full items-center gap-1.5 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-black/[0.04] focus-visible:bg-black/[0.04] dark:hover:bg-white/[0.06] dark:focus-visible:bg-white/[0.06]"
-              >
-                <span>Event archive</span>
-                <span className="ml-1 text-micro font-normal normal-case tracking-[0.02em] text-black/60 dark:text-white/60">
-                  ·{" "}
-                  {roster?.total
-                    ? `${roster.total} moments`
-                    : "curated moments"}
-                </span>
-                <svg
-                  viewBox="0 0 12 12"
-                  className={`ml-auto h-2.5 w-2.5 shrink-0 transition-transform motion-reduce:transition-none ${
-                    archiveOpen ? "rotate-180" : ""
-                  }`}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.3"
-                  aria-hidden="true"
-                >
-                  <path d="M2.5 4.5 6 8l3.5-3.5" />
-                </svg>
-              </button>
-            </h2>
-          ) : (
-            <div className="flex shrink-0 items-start justify-between gap-2 px-2.5 pb-2 pt-2">
+            <div className="flex shrink-0 items-start justify-between gap-2 px-2.5 pb-2 pt-2 lg:px-2.5 lg:pb-2.5 lg:pt-2.5">
               <div>
                 <h2
                   id="chrono-archive-title"
@@ -384,12 +316,10 @@ export function FilterControls() {
                 </button>
               </div>
             </div>
-          )}
 
           <div
             id="chrono-archive-body"
-            hidden={isDesktop && !archiveOpen}
-            className="space-y-1 lg:min-h-0 lg:flex-1 lg:overflow-y-auto"
+            className="space-y-1 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:px-1 lg:pb-3"
           >
             {CATEGORY_ORDER.map((category) => {
               const isActive = activeCategory === category;
@@ -427,7 +357,7 @@ export function FilterControls() {
                       {count || ""}
                     </span>
                   </button>
-                  {!isDesktop && isActive ? renderEvents(true) : null}
+                  {isActive ? renderEvents(true) : null}
                 </Fragment>
               );
             })}
@@ -451,11 +381,6 @@ export function FilterControls() {
           </div>
         </div>
 
-        {isDesktop ? (
-          <AnimatePresence>
-            {archiveOpen && activeCategory ? renderEvents(false) : null}
-          </AnimatePresence>
-        ) : null}
       </div>
     </div>
   );

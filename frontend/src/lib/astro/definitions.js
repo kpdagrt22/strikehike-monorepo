@@ -19,3 +19,13 @@ export const GEOMETRY_MATCH_FOOTNOTE =
 // pinned above its own percentile. Keep this sentence true to that code.
 export const SKY_ACTIVITY_DEFINITION =
   "Sky activity ranks the day's planetary geometry (hard aspects, how tightly the planets cluster, and retrogrades) against the past events in StrikeHike's catalogue: 50 means busier than half of them, 99 busier than almost all. It describes the sky, not markets, and is not a forecast.";
+
+// The Sky ladder, in one line: its window and threshold are the ones its own
+// empty state names ("next 180 days", "75% or more").
+export const SKY_LADDER_DEFINITION =
+  "Dates in the next 180 days whose planet positions match a past event's by 75% or more. It compares geometry only; it predicts nothing.";
+
+// How to read a row of the current alignment (and the planet readout): the
+// positions are sidereal (Swiss Ephemeris, Lahiri), the names Indian.
+export const ALIGNMENT_ROW_DEFINITION =
+  "Each row is one body's position on the chosen date: its longitude in degrees (sidereal, Lahiri), its sign (rashi), its nakshatra (one of 27 equal parts of the zodiac) with the quarter (pada), and whether it moves direct or retrograde as seen from Earth.";

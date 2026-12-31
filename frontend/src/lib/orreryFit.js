@@ -6,6 +6,12 @@
 export const ORBIT_OUTER_RADIUS = 3.42;
 /** Ring plus the largest body's disc (Saturn and its ring), for the camera fit. */
 const FIT_RADIUS = 3.82;
+/**
+ * The faint nakshatra ring (AmbientCosmos RING_RADIUS 4.15, plus half a tick).
+ * On a phone it may bleed past the screen edge; on a desktop the free area has
+ * the intro and the side card beside it, so the fit keeps this ring clear too.
+ */
+export const DECOR_FIT_RADIUS = 4.24;
 /** Minimum air between the orbit and the free area's edge. */
 export const STAGE_MARGIN = 12;
 /** The free area is never allowed to collapse. */
@@ -38,7 +44,7 @@ const normalise = (a) => {
 };
 
 /** The orbit's screen extents around the origin, for a camera at `position`. */
-function extents(position, width, height, fovDeg) {
+function extents(position, width, height, fovDeg, radius = FIT_RADIUS) {
   const forward = normalise([-position[0], -position[1], -position[2]]);
   const worldUp = [0, 1, 0];
   let right = cross(forward, worldUp);
@@ -54,9 +60,9 @@ function extents(position, width, height, fovDeg) {
   for (let index = 0; index < 120; index += 1) {
     const angle = (index / 120) * Math.PI * 2;
     const point = [
-      Math.cos(angle) * FIT_RADIUS,
+      Math.cos(angle) * radius,
       0,
-      Math.sin(angle) * FIT_RADIUS,
+      Math.sin(angle) * radius,
     ];
     const rel = [
       point[0] - position[0],
@@ -90,7 +96,14 @@ function extents(position, width, height, fovDeg) {
  * closed-form circle would be optimistic. Extents shrink monotonically with
  * distance, so a short binary search finds the largest orbit that fits.
  */
-export function fitOrrery(stage, width, height, fovDeg, direction) {
+export function fitOrrery(
+  stage,
+  width,
+  height,
+  fovDeg,
+  direction,
+  radius = FIT_RADIUS,
+) {
   const left = clamp(stage?.left ?? 0, 0, width);
   const right = clamp(stage?.right ?? width, left, width);
   const top = clamp(stage?.top ?? 0, 0, height);
@@ -106,7 +119,7 @@ export function fitOrrery(stage, width, height, fovDeg, direction) {
   for (let step = 0; step < 26; step += 1) {
     const middle = (near + far) / 2;
     const probe = [unit[0] * middle, unit[1] * middle, unit[2] * middle];
-    const size = extents(probe, width, height, fovDeg);
+    const size = extents(probe, width, height, fovDeg, radius);
     if (size.halfW <= limitW && size.halfH <= limitH) far = middle;
     else near = middle;
   }

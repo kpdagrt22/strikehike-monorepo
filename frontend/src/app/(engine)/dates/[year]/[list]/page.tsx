@@ -219,7 +219,7 @@ export default async function YearListPage({
               <li key={yearListPath(other)}>
                 <Link
                   href={yearListPath(other)}
-                  className="inline-flex min-h-10 items-center text-meta text-(--sh-text-2) underline decoration-current/30 underline-offset-2 hover:text-(--sh-text-1) hover:decoration-current"
+                  className="inline-flex min-h-10 items-center pointer-coarse:min-h-11 text-meta text-(--sh-text-2) underline decoration-current/30 underline-offset-2 hover:text-(--sh-text-1) hover:decoration-current"
                 >
                   {other.title}
                 </Link>
@@ -228,7 +228,7 @@ export default async function YearListPage({
             <li>
               <Link
                 href={`/upcoming/${list.themeSlug}`}
-                className="inline-flex min-h-10 items-center text-meta text-(--sh-text-2) underline decoration-current/30 underline-offset-2 hover:text-(--sh-text-1) hover:decoration-current"
+                className="inline-flex min-h-10 items-center pointer-coarse:min-h-11 text-meta text-(--sh-text-2) underline decoration-current/30 underline-offset-2 hover:text-(--sh-text-1) hover:decoration-current"
               >
                 All {list.themeName} dates
               </Link>
@@ -236,7 +236,7 @@ export default async function YearListPage({
             <li>
               <Link
                 href="/upcoming"
-                className="inline-flex min-h-10 items-center text-meta text-(--sh-text-2) underline decoration-current/30 underline-offset-2 hover:text-(--sh-text-1) hover:decoration-current"
+                className="inline-flex min-h-10 items-center pointer-coarse:min-h-11 text-meta text-(--sh-text-2) underline decoration-current/30 underline-offset-2 hover:text-(--sh-text-1) hover:decoration-current"
               >
                 Upcoming dates
               </Link>

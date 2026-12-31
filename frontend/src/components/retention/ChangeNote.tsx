@@ -171,9 +171,9 @@ export function ChangeNote({ where }: { where: "home" | "upcoming" }) {
       data-change-note={where}
       data-home-change-note={where === "home" ? "" : undefined}
       className={`pointer-events-auto rounded-2xl border border-(--sh-line-1) bg-(--sh-surface-card) p-3 text-left shadow-(--sh-shadow-float) ${
-        where === "home"
-          ? "mt-3 w-full lg:fixed lg:left-1/2 lg:top-[22rem] lg:z-30 lg:mt-0 lg:w-[24rem] lg:-translate-x-1/2"
-          : "mt-4"
+        // On home it stays in the intro's column at every width, so on a
+        // desktop the orrery fits beside it rather than under it.
+        where === "home" ? "mt-3 w-full" : "mt-4"
       }`}
     >
       <p className="text-micro font-medium uppercase tracking-[0.14em] text-(--sh-text-3)">

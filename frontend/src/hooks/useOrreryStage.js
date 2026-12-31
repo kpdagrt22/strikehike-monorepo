@@ -12,8 +12,8 @@ const BOXES = {
   // The change note mounts after its data arrives; observing it here refits
   // the scene as soon as it has a size, rather than on a fixed delay.
   changeNote: "[data-home-change-note]",
-  left: "[data-home-left-column]",
-  right: "#chrono-alignment-sheet",
+  // From lg the secondary panels are one side card on the right.
+  side: "[data-home-side]",
   timeline: '[data-hud="timeline"]',
   dock: '[data-hud="dock"]',
   hint: "[data-home-hint]",
@@ -56,10 +56,16 @@ function measure() {
     boxes[key] = visible(element) ? rectOf(element) : null;
   }
 
+  // From lg the intro is the left column and the side card the right one;
+  // below lg the intro sits above the scene and the panels are sheets.
+  const wide = width >= 1024;
   let left = EDGE;
-  if (boxes.left) left = Math.max(left, boxes.left.right + GAP);
+  if (wide && boxes.intro) left = Math.max(left, boxes.intro.right + GAP);
+  if (wide && boxes.changeNote) {
+    left = Math.max(left, boxes.changeNote.right + GAP);
+  }
   let right = width - EDGE;
-  if (boxes.right) right = Math.min(right, boxes.right.left - GAP);
+  if (wide && boxes.side) right = Math.min(right, boxes.side.left - GAP);
 
   let top = FALLBACK_TOP;
   if (boxes.gauge) top = Math.max(top, boxes.gauge.bottom + GAP);
@@ -75,9 +81,14 @@ function measure() {
     top = Math.max(top, boxes.changeNote.bottom + GAP);
   }
 
+  // Only what sits under the free width limits it: on a desktop the hint, the
+  // feedback and the support buttons are in the side columns' corners.
   let bottom = height - EDGE;
   for (const key of ["timeline", "dock", "hint", "feedback", "sponsor", "view"]) {
-    if (boxes[key]) bottom = Math.min(bottom, boxes[key].top - GAP);
+    const box = boxes[key];
+    if (box && box.right > left && box.left < right) {
+      bottom = Math.min(bottom, box.top - GAP);
+    }
   }
 
   // The gauge's own top: below the intro until the lg layout puts the intro in

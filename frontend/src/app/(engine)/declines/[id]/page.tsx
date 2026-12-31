@@ -153,13 +153,13 @@ export default async function DeclinePage({ params }: Params) {
           <ShareButton surface="decline" url={urlFor(path)} title={fall.name} />
           <Link
             href={`/regime?d=${fall.peak}`}
-            className="inline-flex min-h-9 items-center rounded-full border border-(--sh-line-2) px-3 text-micro font-medium text-(--sh-text-1) transition-colors hover:bg-(--sh-hover)"
+            className="inline-flex min-h-9 items-center pointer-coarse:min-h-11 rounded-full border border-(--sh-line-2) px-3 text-micro font-medium text-(--sh-text-1) transition-colors hover:bg-(--sh-hover)"
           >
             Open on the Regime chart
           </Link>
           <Link
             href={`/?d=${fall.peak}`}
-            className="inline-flex min-h-9 items-center rounded-full border border-(--sh-line-1) px-3 text-micro font-medium text-(--sh-text-2) transition-colors hover:bg-(--sh-hover) hover:text-(--sh-text-1)"
+            className="inline-flex min-h-9 items-center pointer-coarse:min-h-11 rounded-full border border-(--sh-line-1) px-3 text-micro font-medium text-(--sh-text-2) transition-colors hover:bg-(--sh-hover) hover:text-(--sh-text-1)"
           >
             Open the Orrery at this date
           </Link>
@@ -301,7 +301,7 @@ export default async function DeclinePage({ params }: Params) {
         {previous ? (
           <Link
             href={declinePath(previous.id)}
-            className="inline-flex min-h-9 items-center text-(--sh-text-2) underline decoration-current/30 underline-offset-2 hover:text-(--sh-text-1) hover:decoration-current"
+            className="inline-flex min-h-9 items-center pointer-coarse:min-h-11 text-(--sh-text-2) underline decoration-current/30 underline-offset-2 hover:text-(--sh-text-1) hover:decoration-current"
           >
             ← {previous.name}
           </Link>
@@ -311,7 +311,7 @@ export default async function DeclinePage({ params }: Params) {
         {next ? (
           <Link
             href={declinePath(next.id)}
-            className="inline-flex min-h-9 items-center text-(--sh-text-2) underline decoration-current/30 underline-offset-2 hover:text-(--sh-text-1) hover:decoration-current"
+            className="inline-flex min-h-9 items-center pointer-coarse:min-h-11 text-(--sh-text-2) underline decoration-current/30 underline-offset-2 hover:text-(--sh-text-1) hover:decoration-current"
           >
             {next.name} →
           </Link>

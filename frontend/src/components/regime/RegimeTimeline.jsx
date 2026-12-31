@@ -2499,7 +2499,7 @@ export function RegimeTimeline({
                     onSelect?.(crash);
                   }
                 }}
-                className="max-w-[13rem] rounded-full border border-black/5 bg-white/45 px-2.5 py-1 font-sans text-micro text-black/60 focus:border-[#c0442f]/40 dark:border-white/5 dark:bg-black/30 dark:text-white/60"
+                className="max-w-[13rem] rounded-full border border-black/5 bg-white/45 px-2.5 py-1 pointer-coarse:min-h-11 font-sans text-micro text-black/60 focus:border-[#c0442f]/40 dark:border-white/5 dark:bg-black/30 dark:text-white/60"
               >
                 <option value="">Jump to an NBER window</option>
                 {(crashes ?? []).map((crash) => (

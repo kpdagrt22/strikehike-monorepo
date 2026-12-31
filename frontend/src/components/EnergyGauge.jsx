@@ -173,7 +173,7 @@ export function EnergyGauge({
     <div
       data-hud="gauge"
       style={gaugeTop != null ? { top: `${gaugeTop}px` } : undefined}
-      className={`pointer-events-none absolute left-1/2 z-20 flex w-[min(21rem,calc(100vw-1.5rem))] -translate-x-1/2 select-none transition-opacity duration-200 motion-reduce:transition-none sm:w-[min(21rem,calc(100vw-2rem))] xl:w-[min(23rem,calc(100vw-2rem))] ${
+      className={`pointer-events-none absolute left-1/2 z-20 flex lg:left-(--sh-stage-cx,50%) w-[min(21rem,calc(100vw-1.5rem))] -translate-x-1/2 select-none transition-opacity duration-200 motion-reduce:transition-none sm:w-[min(21rem,calc(100vw-2rem))] xl:w-[min(23rem,calc(100vw-2rem))] ${
         horizontal ? "flex-row items-center gap-3" : "flex-col items-center"
       } ${
         homeIntro

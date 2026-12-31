@@ -313,7 +313,7 @@ export default async function EventPage({
               </h2>
               <Link
                 href={hasThemePage ? `/upcoming/${slugTheme}` : "/upcoming"}
-                className="text-micro font-medium text-(--sh-text-2) underline decoration-current/30 underline-offset-2 hover:text-(--sh-text-1) hover:decoration-current"
+                className="sh-hit text-micro font-medium text-(--sh-text-2) underline decoration-current/30 underline-offset-2 hover:text-(--sh-text-1) hover:decoration-current"
               >
                 All {event.theme} dates →
               </Link>

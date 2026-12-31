@@ -54,7 +54,11 @@ test.describe("Q1.1: redirects, late rows and the action tracker", () => {
     });
 
     await page.goto("/upcoming", { waitUntil: "domcontentloaded" });
-    await page.locator('[data-event-action="sky"]').first().click();
+    const sky = page.locator('[data-event-action="sky"]').first();
+    // The event's own year: the Upcoming list moves with the calendar.
+    const eventDate = await sky.getAttribute("data-event-date");
+    expect(eventDate).toMatch(/^\d{4}-/);
+    await sky.click();
     // The batch flushes every five seconds; the document stays (client nav).
     await page.waitForTimeout(6000);
     const bodies = await page.evaluate(() =>
@@ -68,6 +72,6 @@ test.describe("Q1.1: redirects, late rows and the action tracker", () => {
     const travelled = events.find((event) => event.n === "date_travelled");
     expect(travelled).toBeTruthy();
     expect(travelled!.pr?.method).toBe("archive_event");
-    expect(travelled!.pr?.target_year).toBe(2026);
+    expect(travelled!.pr?.target_year).toBe(Number(eventDate!.slice(0, 4)));
   });
 });

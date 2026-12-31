@@ -203,14 +203,15 @@ export function InfoModule({ snapshotContent = null }) {
       <button
         ref={triggerRef}
         type="button"
-        aria-label="Open information and contact"
+        aria-label="About StrikeHike and contact"
         aria-expanded={open}
         aria-controls="strikehike-info-panel"
+        title="About StrikeHike"
         onClick={handleTriggerClick}
         onKeyUp={handleTriggerKeyUp}
-        className="group grid h-12 w-12 place-items-center rounded-full border border-black/10 bg-white/45 text-black/60 shadow-(--sh-shadow-float) backdrop-blur-2xl transition-[color,border-color] hover:border-[#f05d49]/40 hover:text-[#c0442f] focus-visible:border-[#f05d49]/40 focus-visible:text-[#c0442f] dark:border-white/10 dark:bg-black/40 dark:text-white/60 dark:hover:border-[#ff8b77]/40 dark:hover:text-[#ff8b77] dark:focus-visible:border-[#ff8b77]/40 dark:focus-visible:text-[#ff8b77]"
+        className="group flex h-12 w-12 items-center justify-center gap-2 rounded-full border min-[1440px]:w-[6.5rem] border-black/10 bg-white/45 text-black/60 shadow-(--sh-shadow-float) backdrop-blur-2xl transition-[color,border-color] hover:border-[#f05d49]/40 hover:text-[#c0442f] focus-visible:border-[#f05d49]/40 focus-visible:text-[#c0442f] dark:border-white/10 dark:bg-black/40 dark:text-white/60 dark:hover:border-[#ff8b77]/40 dark:hover:text-[#ff8b77] dark:focus-visible:border-[#ff8b77]/40 dark:focus-visible:text-[#ff8b77]"
       >
-        <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden="true">
+        <svg viewBox="0 0 20 20" className="h-5 w-5 shrink-0" aria-hidden="true">
           <circle
             cx="10"
             cy="10"
@@ -228,6 +229,12 @@ export function InfoModule({ snapshotContent = null }) {
             strokeLinecap="round"
           />
         </svg>
+        <span
+          aria-hidden="true"
+          className="hidden text-micro font-medium uppercase tracking-[0.1em] min-[1440px]:inline"
+        >
+          About
+        </span>
       </button>
 
       <motion.section

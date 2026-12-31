@@ -127,7 +127,7 @@ export default async function LedgerPage() {
                     <td className="px-2 py-3 align-top">
                       <Link
                         href={`/this-week/${entry.week}`}
-                        className="block font-medium text-(--sh-text-1) underline decoration-current/30 underline-offset-2 hover:decoration-current"
+                        className="sh-hit block font-medium text-(--sh-text-1) underline decoration-current/30 underline-offset-2 hover:decoration-current"
                       >
                         {entry.week}
                       </Link>
@@ -153,7 +153,7 @@ export default async function LedgerPage() {
                     </td>
                     <td className="px-2 py-3 align-top">
                       <details id={`hash-${entry.seq}`} className="group">
-                        <summary className="cursor-pointer font-mono text-[11px] text-(--sh-text-1) underline decoration-current/30 underline-offset-2 hover:decoration-current">
+                        <summary className="sh-hit cursor-pointer font-mono text-[11px] text-(--sh-text-1) underline decoration-current/30 underline-offset-2 hover:decoration-current">
                           {shortHash(entry.hash)}
                         </summary>
                         <code className="mt-1 block break-all font-mono text-[10px] leading-tight text-(--sh-text-3)">

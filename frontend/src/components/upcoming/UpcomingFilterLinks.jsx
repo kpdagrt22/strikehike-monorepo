@@ -19,13 +19,13 @@ export function UpcomingFilterLinks({
 }) {
   const allActive = current === "all";
   const row = (active) =>
-    `flex min-h-10 min-w-0 flex-1 items-center justify-between gap-2 rounded-lg px-2 text-left text-meta transition-colors hover:bg-(--sh-hover) focus-visible:bg-(--sh-hover) ${
+    `flex min-h-10 min-w-0 flex-1 items-center pointer-coarse:min-h-11 justify-between gap-2 rounded-lg px-2 text-left text-meta transition-colors hover:bg-(--sh-hover) focus-visible:bg-(--sh-hover) ${
       active
         ? "bg-(--sh-selected) font-medium text-(--sh-text-1)"
         : "text-(--sh-text-2)"
     }`;
   const chip = (active) =>
-    `inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3 text-micro font-medium transition-colors hover:bg-(--sh-hover) focus-visible:bg-(--sh-hover) ${
+    `inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full pointer-coarse:min-h-11 border px-3 text-micro font-medium transition-colors hover:bg-(--sh-hover) focus-visible:bg-(--sh-hover) ${
       active
         ? "border-(--sh-line-2) bg-(--sh-selected) text-(--sh-text-1)"
         : "border-transparent text-(--sh-text-2)"

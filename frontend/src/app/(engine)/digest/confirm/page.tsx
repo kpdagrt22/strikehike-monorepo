@@ -40,7 +40,7 @@ export default async function ConfirmPage({ searchParams }: Props) {
           <button
             type="submit"
             data-digest-confirm
-            className="inline-flex min-h-9 items-center rounded-full border border-(--sh-line-1) px-3 text-micro font-medium text-(--sh-text-1) transition-colors hover:bg-(--sh-hover)"
+            className="inline-flex min-h-9 items-center pointer-coarse:min-h-11 rounded-full border border-(--sh-line-1) px-3 text-micro font-medium text-(--sh-text-1) transition-colors hover:bg-(--sh-hover)"
           >
             Confirm subscription
           </button>

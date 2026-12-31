@@ -1,11 +1,15 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 
 // A quiet info control for a definition. It draws 20 px but takes a 44 px hit
 // area on touch, opens on hover, focus or tap, and closes on leave, blur, a
 // second tap or Escape. The definition is plain text (role="tooltip"), on the
-// overlay surface, with the reveal timing from the motion tokens.
+// overlay surface, with the reveal timing from the motion tokens. Once open it
+// is nudged sideways, if it has to be, so it stays inside the screen and the
+// cards along its edges (16 px in on phones, 24 px from sm).
+const edgeFor = (room) => (room >= 640 ? 24 : 16);
+
 export function InfoTip({
   label,
   description,
@@ -16,6 +20,22 @@ export function InfoTip({
   const [hovered, setHovered] = useState(false);
   const [pinned, setPinned] = useState(false);
   const open = hovered || pinned;
+  const tipRef = useRef(null);
+
+  // Measured after layout and applied to the element itself: a margin moves
+  // an absolutely placed box without touching its centring transform.
+  useLayoutEffect(() => {
+    const tip = tipRef.current;
+    if (!tip || !open) return;
+    tip.style.marginLeft = "";
+    const box = tip.getBoundingClientRect();
+    const room = document.documentElement.clientWidth;
+    const edge = edgeFor(room);
+    let nudge = 0;
+    if (box.right > room - edge) nudge = room - edge - box.right;
+    if (box.left + nudge < edge) nudge = edge - box.left;
+    if (nudge) tip.style.marginLeft = `${Math.round(nudge)}px`;
+  }, [open]);
   const position =
     align === "start"
       ? "left-0"
@@ -71,6 +91,7 @@ export function InfoTip({
         </svg>
       </button>
       <span
+        ref={tipRef}
         id={id}
         role="tooltip"
         hidden={!open}
