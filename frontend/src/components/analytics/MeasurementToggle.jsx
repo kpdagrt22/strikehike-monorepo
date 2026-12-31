@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { flushAnalytics, resetIdentity } from "@/lib/analytics/track";
+import { Fold } from "@/components/ui/Fold";
 
 const KEY = "strikehike:analytics:v1";
 const OPTOUT = "strikehike:analytics:optout";
@@ -24,7 +25,10 @@ function readState() {
   return { out, id, blocked };
 }
 
-export function MeasurementToggle() {
+// `embedded`: inside a page's own Privacy section (About), which already says
+// how visits are counted. The heading and that opening line are left out, and
+// the full list of what is and is not counted sits in a fold above the switch.
+export function MeasurementToggle({ embedded = false }) {
   const [state, setState] = useState(null);
   const [copied, setCopied] = useState(false);
   const timer = useRef(0);
@@ -83,29 +87,25 @@ export function MeasurementToggle() {
   };
 
   return (
-    <section aria-labelledby="privacy-measurement-heading" className="mt-6 border-t border-(--sh-line-1) pt-5">
-      <h2 id="privacy-measurement-heading" className="text-strong font-semibold tracking-[-0.02em] text-(--sh-text-1)">
-        Privacy and measurement
-      </h2>
-      <p className="mt-3 text-body leading-relaxed text-(--sh-text-2)">
-        StrikeHike counts visits with its own measurement, on its own server.
-        Nothing is sent to another company, and there are no cookies or ads.
-      </p>
-      <p className="mt-3 text-body leading-relaxed text-(--sh-text-2)">
-        What is counted: the pages you open and what you open on them; how long a
-        page was visible and how fast it loaded; your screen-size class (phone,
-        tablet or desktop); your browser and system type; a region taken from
-        your time zone (India, US, EU, UK or other); the name of the site that
-        linked you here; and an anonymous random ID kept in this browser.
-      </p>
-      <p className="mt-3 text-body leading-relaxed text-(--sh-text-2)">
-        What is never collected: your IP address, your name or email, anything
-        you type, or the exact dates you move to.
-      </p>
-      <p className="mt-3 text-body leading-relaxed text-(--sh-text-2)">
-        Raw records are deleted after 13 months. If your browser sends Global
-        Privacy Control or Do Not Track, nothing is counted.
-      </p>
+    <Shell embedded={embedded}>
+      {embedded ? null : (
+        <>
+          <h2 id="privacy-measurement-heading" className="text-strong font-semibold tracking-[-0.02em] text-(--sh-text-1)">
+            Privacy and measurement
+          </h2>
+          <p className="mt-3 text-body leading-relaxed text-(--sh-text-2)">
+            StrikeHike counts visits with its own measurement, on its own server.
+            Nothing is sent to another company, and there are no cookies or ads.
+          </p>
+        </>
+      )}
+      {embedded ? (
+        <Fold summary="What is counted, and what is never collected">
+          <CountedDetails embedded />
+        </Fold>
+      ) : (
+        <CountedDetails />
+      )}
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <button
@@ -158,6 +158,45 @@ export function MeasurementToggle() {
           </p>
         </div>
       ) : null}
+    </Shell>
+  );
+}
+
+function Shell({ embedded, children }) {
+  if (embedded) return <div data-measurement-toggle="">{children}</div>;
+  return (
+    <section
+      aria-labelledby="privacy-measurement-heading"
+      className="mt-6 border-t border-(--sh-line-1) pt-5"
+    >
+      {children}
     </section>
+  );
+}
+
+// What is counted and what never is. In a fold the text takes the page's own
+// prose size and colour.
+function CountedDetails({ embedded = false }) {
+  const text = embedded
+    ? undefined
+    : "mt-3 text-body leading-relaxed text-(--sh-text-2)";
+  return (
+    <>
+      <p className={text}>
+        What is counted: the pages you open and what you open on them; how long a
+        page was visible and how fast it loaded; your screen-size class (phone,
+        tablet or desktop); your browser and system type; a region taken from
+        your time zone (India, US, EU, UK or other); the name of the site that
+        linked you here; and an anonymous random ID kept in this browser.
+      </p>
+      <p className={text}>
+        What is never collected: your IP address, your name or email, anything
+        you type, or the exact dates you move to.
+      </p>
+      <p className={text}>
+        Raw records are deleted after 13 months. If your browser sends Global
+        Privacy Control or Do Not Track, nothing is counted.
+      </p>
+    </>
   );
 }

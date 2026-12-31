@@ -3,6 +3,7 @@ import { MeasurementToggle } from "@/components/analytics/MeasurementToggle";
 import { PageShell } from "@/components/PageShell";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SiteColophon } from "@/components/seo/SiteColophon";
+import { Fold } from "@/components/ui/Fold";
 import { CONTACT_URL } from "@/lib/contact";
 import { ABOUT_FAQ, ABOUT_TERMS } from "@/lib/seo/faq";
 import { aboutGraph } from "@/lib/seo/graphs";
@@ -34,7 +35,9 @@ export const metadata = {
 // A plain, server-rendered account of the site: what it is and is not, how the
 // numbers are made, where the data come from, who builds it and how visits are
 // counted. Every sentence is composed from what the other views already say, so
-// nothing here is a new claim. A server component: static, no motion.
+// nothing here is a new claim. The short answer to each heading is in view; the
+// detail sits in a fold under it, still in the page. A server component:
+// static, no motion.
 
 const LINK =
   "underline decoration-black/20 underline-offset-4 transition-colors hover:text-[#14121a] focus-visible:text-[#14121a] hover:decoration-[#f05d49] focus-visible:decoration-[#f05d49] dark:decoration-white/20 dark:hover:text-[#f2ede4] dark:focus-visible:text-[#f2ede4] dark:hover:decoration-[#ff8b77] dark:focus-visible:decoration-[#ff8b77]";
@@ -44,6 +47,8 @@ const SECTION =
 
 const HEADING =
   "text-strong font-semibold tracking-[-0.02em] text-black/80 dark:text-white/80";
+
+const TERM = "font-medium text-black/80 dark:text-white/80";
 
 export default function AboutPage() {
   return (
@@ -81,65 +86,77 @@ export default function AboutPage() {
           How it works
         </h2>
         <p>
-          Two records sit side by side. The first is the market: a weekly Core
-          Index from December 1928, decided at the Friday close, that reads the
-          S&amp;P 500&apos;s trend and volatility with credit spreads,
-          unemployment and the yield curve, on a −50 to +50 scale. The second is
-          the sky: sidereal planetary positions for any date from 13 July 1906 to
-          31 December 2027, computed with the Swiss Ephemeris.
+          Two records sit side by side: the market, as a weekly Core Index from
+          December 1928 on a −50 to +50 scale, and the sky, as sidereal
+          planetary positions for any date from 13 July 1906 to 31 December
+          2027, computed with the Swiss Ephemeris.
         </p>
+        <ul className="space-y-1.5">
+          <li>
+            <Link href="/regime" className={LINK}>
+              Regime
+            </Link>
+            : every NBER recession since 1854 beside the market series.
+          </li>
+          <li>
+            <Link href="/convergence" className={LINK}>
+              Convergence
+            </Link>
+            : any two market declines since 1871, side by side.
+          </li>
+          <li>
+            <Link href="/patterns" className={LINK}>
+              Study of Patterns
+            </Link>
+            : today&apos;s market beside its closest past setups.
+          </li>
+        </ul>
         <p>
-          From those two records the site shows a few things.{" "}
-          <Link href="/regime" className={LINK}>
-            Regime
-          </Link>{" "}
-          charts every NBER recession since 1854 beside the market series.{" "}
-          <Link href="/convergence" className={LINK}>
-            Convergence
-          </Link>{" "}
-          sets any two market declines since 1871 side by side.{" "}
-          <Link href="/patterns" className={LINK}>
-            Study of Patterns
-          </Link>{" "}
-          places today&apos;s market beside its closest past setups. Each page
-          carries its own <em>Method &amp; limits</em> note that explains the
-          rule behind the numbers and how the figures are worked out.
+          Sky activity and the geometry match describe the sky, not markets,
+          and neither says anything about what will happen.
         </p>
-        <p>
-          The sky number, &ldquo;sky activity&rdquo;, ranks the day&apos;s
-          planetary geometry against the past events in StrikeHike&apos;s own
-          catalogue: 50 means busier than half of them, 99 busier than almost
-          all. The geometry match finds past dates whose planetary positions are
-          closest to a chosen date. Both describe the sky, not markets, and
-          neither says anything about what will happen.
-        </p>
+        <Fold summary="How the numbers are made">
+          <p>
+            The Core Index is decided at the Friday close. It reads the
+            S&amp;P 500&apos;s trend and volatility with credit spreads,
+            unemployment and the yield curve. Each page carries its own{" "}
+            <em>Method &amp; limits</em> note that explains the rule behind the
+            numbers and how the figures are worked out.
+          </p>
+          <p>
+            The sky number, &ldquo;sky activity&rdquo;, ranks the day&apos;s
+            planetary geometry against the past events in StrikeHike&apos;s own
+            catalogue: 50 means busier than half of them, 99 busier than almost
+            all. The geometry match finds past dates whose planetary positions
+            are closest to a chosen date.
+          </p>
+        </Fold>
       </section>
 
       <section id="faq" className={SECTION} aria-labelledby="about-faq-heading">
         <h2 id="about-faq-heading" className={HEADING}>
           Questions and definitions
         </h2>
-        <dl className="space-y-4">
-          {ABOUT_FAQ.map((item) => (
-            <div key={item.question}>
-              <dt className="font-medium text-black/80 dark:text-white/80">
-                {item.question}
-              </dt>
-              <dd className="mt-1">{item.answer}</dd>
-            </div>
-          ))}
-        </dl>
-        <h3 className={`${HEADING} mt-6 text-meta`}>Terms</h3>
-        <dl className="space-y-2">
-          {ABOUT_TERMS.map((term) => (
-            <div key={term.name}>
-              <dt className="font-medium text-black/80 dark:text-white/80">
-                {term.name}
-              </dt>
-              <dd className="mt-0.5">{term.description}</dd>
-            </div>
-          ))}
-        </dl>
+        <Fold summary="Common questions">
+          <dl className="space-y-4">
+            {ABOUT_FAQ.map((item) => (
+              <div key={item.question}>
+                <dt className={TERM}>{item.question}</dt>
+                <dd className="mt-1">{item.answer}</dd>
+              </div>
+            ))}
+          </dl>
+        </Fold>
+        <Fold summary="Terms">
+          <dl className="space-y-2">
+            {ABOUT_TERMS.map((term) => (
+              <div key={term.name}>
+                <dt className={TERM}>{term.name}</dt>
+                <dd className="mt-0.5">{term.description}</dd>
+              </div>
+            ))}
+          </dl>
+        </Fold>
       </section>
 
       <section className={SECTION} aria-labelledby="about-data-heading">
@@ -147,25 +164,30 @@ export default function AboutPage() {
           Data sources
         </h2>
         <p>
-          Market and macro data come from FRED, the World Bank,
-          Blockchain.com and Yahoo Finance, each with its own limits; NBER
-          recession windows are month-precise and dated after the fact.
-          Planetary positions are Swiss Ephemeris calculations in the Lahiri
-          sidereal frame. The{" "}
-          <Link href="/disclaimer" className={LINK}>
-            Disclaimer
-          </Link>{" "}
-          page names the exact series and their known gaps;{" "}
-          <Link href="/upcoming" className={LINK}>
-            Upcoming dates
-          </Link>{" "}
-          lists scheduled releases, decisions, eclipses and festivals from
-          official calendars, with a source link on every event.
+          Market and macro data come from FRED, the World Bank, Blockchain.com
+          and Yahoo Finance. Planetary positions are Swiss Ephemeris
+          calculations in the Lahiri sidereal frame.
         </p>
-        <p>
-          The historical events used for the geometry comparisons are a curated
-          list kept in the project&apos;s own repository, not a live feed.
-        </p>
+        <Fold summary="Series, gaps and the event list">
+          <p>
+            Each source has its own limits; NBER recession windows are
+            month-precise and dated after the fact. The{" "}
+            <Link href="/disclaimer" className={LINK}>
+              Disclaimer
+            </Link>{" "}
+            page names the exact series and their known gaps;{" "}
+            <Link href="/upcoming" className={LINK}>
+              Upcoming dates
+            </Link>{" "}
+            lists scheduled releases, decisions, eclipses and festivals from
+            official calendars, with a source link on every event.
+          </p>
+          <p>
+            The historical events used for the geometry comparisons are a
+            curated list kept in the project&apos;s own repository, not a live
+            feed.
+          </p>
+        </Fold>
       </section>
 
       <section className={SECTION} aria-labelledby="about-who-heading">
@@ -201,20 +223,20 @@ export default function AboutPage() {
         <p>
           StrikeHike counts visits with its own measurement, on its own server.
           Nothing is sent to another company, and there are no tracking cookies
-          and no ads. What is counted, what is never collected and how to turn
-          it off are set out below; the switch stops the counting on this
-          browser.
+          and no ads. The switch below stops the counting on this browser.
         </p>
-        <p>
-          <strong>Weekly email.</strong> If you subscribe, we store the email
-          address, its status (pending, active or unsubscribed) and the
-          timestamps for those changes so we can send the weekly roundup and
-          honour unsubscribe requests. Resend sends the email for us. We do
-          not share the list or use it for anything else. Every email has a
-          one-click unsubscribe link, and you can ask for the address to be
-          deleted through the contact link below.
-        </p>
-        <MeasurementToggle />
+        <MeasurementToggle embedded />
+        <Fold summary="Weekly email">
+          <p>
+            If you subscribe, we store the email address, its status (pending,
+            active or unsubscribed) and the timestamps for those changes so we
+            can send the weekly roundup and honour unsubscribe requests. Resend
+            sends the email for us. We do not share the list or use it for
+            anything else. Every email has a one-click unsubscribe link, and
+            you can ask for the address to be deleted through the contact link
+            below.
+          </p>
+        </Fold>
       </section>
 
       <section className={SECTION} aria-labelledby="about-contact-heading">
