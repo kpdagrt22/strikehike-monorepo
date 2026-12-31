@@ -29,7 +29,7 @@ export function UpcomingEventRow({
   const title = linkTitle ? (
     <Link
       href={eventPath(event.event_id)}
-      className="inline-flex min-h-6 items-center underline decoration-transparent underline-offset-2 transition-colors hover:decoration-current focus-visible:decoration-current"
+      className="inline-flex min-h-6 items-center pointer-coarse:min-h-11 pointer-coarse:items-start underline decoration-transparent underline-offset-2 transition-colors hover:decoration-current focus-visible:decoration-current"
     >
       {event.name}
     </Link>

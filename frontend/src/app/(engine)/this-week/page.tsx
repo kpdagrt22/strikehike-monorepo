@@ -100,7 +100,7 @@ export default async function ThisWeekPage({ searchParams }: Props) {
             </p>
             <Link
               href={`/this-week/${latest.week}`}
-              className="mt-3 inline-flex min-h-9 items-center rounded-full bg-(--sh-weekly-fill) px-4 text-micro font-semibold text-(--sh-weekly-on-fill) transition-opacity hover:opacity-90"
+              className="mt-3 inline-flex min-h-9 items-center pointer-coarse:min-h-11 rounded-full bg-(--sh-weekly-fill) px-4 text-micro font-semibold text-(--sh-weekly-on-fill) transition-opacity hover:opacity-90"
             >
               Read the {latest.week} roundup
             </Link>
@@ -129,7 +129,7 @@ export default async function ThisWeekPage({ searchParams }: Props) {
                   <p className="flex flex-wrap items-baseline gap-x-2">
                     <Link
                       href={`/this-week/${round.week}`}
-                      className="text-body font-medium text-(--sh-text-1) underline decoration-transparent underline-offset-2 hover:decoration-current"
+                      className="sh-hit text-body font-medium text-(--sh-text-1) underline decoration-transparent underline-offset-2 hover:decoration-current"
                     >
                       {weekLabel(round.week)}
                     </Link>

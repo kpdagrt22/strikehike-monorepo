@@ -140,13 +140,13 @@ export default async function ClaimTestPage({ params }: Params) {
           <ShareButton surface="tested" url={urlFor(path)} title={claim.title} />
           <Link
             href="/declines"
-            className="inline-flex min-h-9 items-center rounded-full border border-(--sh-line-2) px-3 text-micro font-medium text-(--sh-text-2) transition-colors hover:bg-(--sh-hover) hover:text-(--sh-text-1)"
+            className="inline-flex min-h-9 items-center pointer-coarse:min-h-11 rounded-full border border-(--sh-line-2) px-3 text-micro font-medium text-(--sh-text-2) transition-colors hover:bg-(--sh-hover) hover:text-(--sh-text-1)"
           >
             20% S&amp;P falls
           </Link>
           <Link
             href="/regime"
-            className="inline-flex min-h-9 items-center rounded-full border border-(--sh-line-2) px-3 text-micro font-medium text-(--sh-text-2) transition-colors hover:bg-(--sh-hover) hover:text-(--sh-text-1)"
+            className="inline-flex min-h-9 items-center pointer-coarse:min-h-11 rounded-full border border-(--sh-line-2) px-3 text-micro font-medium text-(--sh-text-2) transition-colors hover:bg-(--sh-hover) hover:text-(--sh-text-1)"
           >
             Open the Regime chart
           </Link>
@@ -283,11 +283,11 @@ export default async function ClaimTestPage({ params }: Params) {
       </section>
 
       <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-micro text-(--sh-text-3)">
-        <Link href="/declines" className="hover:text-(--sh-text-1)">20% S&amp;P falls</Link>
+        <Link href="/declines" className="sh-hit hover:text-(--sh-text-1)">20% S&amp;P falls</Link>
         <span aria-hidden="true">·</span>
-        <Link href="/regime" className="hover:text-(--sh-text-1)">Regime</Link>
+        <Link href="/regime" className="sh-hit hover:text-(--sh-text-1)">Regime</Link>
         <span aria-hidden="true">·</span>
-        <Link href="/upcoming" className="hover:text-(--sh-text-1)">Upcoming dates</Link>
+        <Link href="/upcoming" className="sh-hit hover:text-(--sh-text-1)">Upcoming dates</Link>
         {nextLine ? (
           <>
             <span aria-hidden="true">·</span>

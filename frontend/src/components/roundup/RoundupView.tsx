@@ -144,7 +144,7 @@ function RoundupViewV1({
           />
           <a
             href="/this-week/rss.xml"
-            className="inline-flex min-h-9 items-center rounded-full border border-(--sh-line-1) px-3 text-micro font-medium text-(--sh-text-2) transition-colors hover:bg-(--sh-hover) hover:text-(--sh-text-1)"
+            className="inline-flex min-h-9 items-center pointer-coarse:min-h-11 rounded-full border border-(--sh-line-1) px-3 text-micro font-medium text-(--sh-text-2) transition-colors hover:bg-(--sh-hover) hover:text-(--sh-text-1)"
           >
             RSS
           </a>
@@ -381,7 +381,7 @@ function RoundupHeader({
         />
         <a
           href="/this-week/rss.xml"
-          className="inline-flex min-h-9 items-center rounded-full border border-(--sh-line-1) px-3 text-micro font-medium text-(--sh-text-2) transition-colors hover:bg-(--sh-hover) hover:text-(--sh-text-1)"
+          className="inline-flex min-h-9 items-center pointer-coarse:min-h-11 rounded-full border border-(--sh-line-1) px-3 text-micro font-medium text-(--sh-text-2) transition-colors hover:bg-(--sh-hover) hover:text-(--sh-text-1)"
         >
           RSS
         </a>
@@ -638,7 +638,7 @@ function RoundupViewV2({
           </h2>
           <Link
             href={roundup.from_record.path}
-            className="mt-2 block text-body font-medium text-(--sh-text-1) underline decoration-current/30 underline-offset-2 hover:decoration-current"
+            className="sh-hit mt-2 block text-body font-medium text-(--sh-text-1) underline decoration-current/30 underline-offset-2 hover:decoration-current"
           >
             {roundup.from_record.title}
           </Link>

@@ -8,7 +8,7 @@ import { FIGURE, PLUS, ROW, SOURCE_LINE, TABLE_REGION, TH_COL, TH_WRAP } from ".
 const DETAILS =
   "group mt-4 rounded-[1.4rem] border border-(--sh-line-1) bg-white/45 p-5 dark:bg-black/25 sm:p-6";
 const SUMMARY =
-  "-m-2 flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl p-2 text-micro font-medium uppercase tracking-[0.16em] text-black/60 [&::-webkit-details-marker]:hidden dark:text-white/60";
+  "-m-2 flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl p-2 pointer-coarse:min-h-11 text-micro font-medium uppercase tracking-[0.16em] text-black/60 [&::-webkit-details-marker]:hidden dark:text-white/60";
 
 type DeclineCell = { cases: DeclineCase[] } | { none: string };
 

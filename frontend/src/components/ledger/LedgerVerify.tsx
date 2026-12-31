@@ -80,7 +80,7 @@ export function LedgerVerify() {
         onClick={verify}
         disabled={state === "checking"}
         data-ledger-verify
-        className="inline-flex min-h-9 items-center rounded-full border border-(--sh-line-1) px-3 text-micro font-medium text-(--sh-text-1) transition-colors hover:bg-(--sh-hover) disabled:cursor-not-allowed disabled:opacity-40"
+        className="inline-flex min-h-9 items-center pointer-coarse:min-h-11 rounded-full border border-(--sh-line-1) px-3 text-micro font-medium text-(--sh-text-1) transition-colors hover:bg-(--sh-hover) disabled:cursor-not-allowed disabled:opacity-40"
       >
         {state === "checking" ? "Verifying…" : "Verify in your browser"}
       </button>
