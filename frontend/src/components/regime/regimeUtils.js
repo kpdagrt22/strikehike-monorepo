@@ -105,6 +105,15 @@ export const CORE_INDEX_BUCKETS = {
   },
 };
 
+// The Core Index and its bands in one plain paragraph, for the "?" beside a
+// reading. The first sentence is the /about definition (ABOUT_TERMS); the
+// bands are the ones above, so the two can never drift apart.
+export const CORE_INDEX_DEFINITION = `The Core Index is a weekly reading of US market trend and stress, set at each Friday close, on a -50 to +50 scale. Its band names the regime: ${Object.values(
+  CORE_INDEX_BUCKETS,
+)
+  .map((bucket) => `${bucket.label} (${bucket.description})`)
+  .join(", ")}. It is descriptive, not a forecast.`;
+
 export function coreIndexMeta(bucket) {
   return CORE_INDEX_BUCKETS[bucket] ?? null;
 }

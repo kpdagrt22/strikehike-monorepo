@@ -2,6 +2,8 @@ import Link from "next/link";
 import { DigestSignupGate } from "@/components/digest/DigestSignupGate";
 import type { LedgerEntry } from "@/lib/ledger/store";
 import { shortHash } from "@/lib/ledger/store";
+import { InfoTip } from "@/components/ui/InfoTip";
+import { CORE_INDEX_DEFINITION } from "@/components/regime/regimeUtils";
 
 type Surface = "this_week" | "footer";
 
@@ -41,6 +43,14 @@ export function WeeklyAside({
               <span className="font-semibold text-(--sh-text-1)">{name}</span>
               {" · "}
               {what}
+              {name === "Regime" ? (
+                <InfoTip
+                  label="What the Core Index and its bands mean"
+                  description={CORE_INDEX_DEFINITION}
+                  align="end"
+                  className="ml-1 align-middle"
+                />
+              ) : null}
             </li>
           ))}
         </ul>

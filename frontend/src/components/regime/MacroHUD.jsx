@@ -2,7 +2,9 @@
 
 import { assetCompared, cycleMapToggled } from "@/lib/analytics/events";
 import dynamic from "next/dynamic";
+import { InfoTip } from "@/components/ui/InfoTip";
 import {
+  CORE_INDEX_DEFINITION,
   coreIndexTone,
   formatDate,
   formatSigned,
@@ -142,10 +144,17 @@ export function MacroHUD({
           {/* One readout, one date: "Now" at rest, the hovered week while
               scrubbing, with the band label inside it (not a second block). */}
           <div className="min-w-0 xl:max-w-[520px]" data-regime-readout="">
-          <p className="text-micro font-medium uppercase tracking-[0.2em] text-black/60 dark:text-white/60">
-            {hovering ? "Hovered" : activeCrash ? "Window start" : "Now"}
-            {point?.date ? ` · week of ${formatDate(point.date)}` : ""}
-          </p>
+          <div className="flex items-center gap-1.5">
+            <p className="text-micro font-medium uppercase tracking-[0.2em] text-black/60 dark:text-white/60">
+              {hovering ? "Hovered" : activeCrash ? "Window start" : "Now"}
+              {point?.date ? ` · week of ${formatDate(point.date)}` : ""}
+            </p>
+            <InfoTip
+              label="What the Core Index and its bands mean"
+              description={CORE_INDEX_DEFINITION}
+              align="start"
+            />
+          </div>
           <div className="mt-1 flex flex-wrap items-end gap-x-3 gap-y-1">
             <div className="flex items-end gap-1.5 sm:gap-2">
               {/* A fixed five-character box (a signed score with one decimal,
